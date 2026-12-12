@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Menu } from "lucide-react";
@@ -49,15 +50,20 @@ export function SiteNavbar() {
           : "border-b border-transparent bg-transparent",
       )}
     >
-      <div className="mx-auto flex h-20 w-full max-w-[1600px] items-center justify-between gap-6 px-4 sm:h-24 sm:px-8 lg:px-20">
+      <div className="mx-auto flex h-20 w-full max-w-[1600px] items-center justify-between gap-6 px-4 sm:h-24 sm:px-8 lg:px-12 xl:px-16 2xl:px-20">
         <Link
           href="/"
-          className="flex min-w-0 items-center gap-3.5"
+          className="flex shrink-0 items-center gap-3.5"
           aria-label={`${siteConfig.name} — beranda`}
         >
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-slate font-heading text-sm font-semibold text-white sm:size-12 sm:text-base">
-            120
-          </span>
+          <Image
+            src="/images/logo-bulat.png"
+            alt="Logo KKN Sukamenak 120"
+            width={64}
+            height={64}
+            priority
+            className="size-11 shrink-0 object-contain sm:size-14"
+          />
           <span className="min-w-0">
             <span className="block truncate font-heading text-lg leading-tight text-[#1c353d] sm:text-xl">
               {siteConfig.name}
@@ -69,7 +75,7 @@ export function SiteNavbar() {
         </Link>
 
         <nav
-          className="hidden items-center gap-1 lg:flex xl:gap-3"
+          className="hidden items-center gap-1 min-[1360px]:flex min-[1440px]:gap-2"
           aria-label="Navigasi utama"
         >
           {MAIN_NAV.map((item) => (
@@ -77,9 +83,9 @@ export function SiteNavbar() {
               key={item.href}
               href={item.href}
               className={cn(
-                "relative rounded-md px-3 py-2 text-sm font-medium transition-colors hover:text-brand-slate xl:px-4 xl:text-[15px]",
+                "relative whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition-colors hover:text-brand-slate min-[1440px]:px-4 min-[1440px]:text-[15px]",
                 isActive(pathname, item.href)
-                  ? "text-[#1c353d] after:absolute after:-bottom-2 after:left-3 after:right-3 after:h-[3px] after:rounded-full after:bg-brand-copper after:content-[''] xl:after:left-4 xl:after:right-4"
+                  ? "text-[#1c353d] after:absolute after:-bottom-2 after:left-3 after:right-3 after:h-[3px] after:rounded-full after:bg-brand-copper after:content-[''] min-[1440px]:after:left-4 min-[1440px]:after:right-4"
                   : "text-[#1c353d]/75",
               )}
             >
@@ -92,9 +98,9 @@ export function SiteNavbar() {
               <button
                 type="button"
                 className={cn(
-                  "relative inline-flex items-center gap-1 rounded-md px-3 py-2 text-sm font-medium transition-colors hover:text-brand-slate xl:px-4 xl:text-[15px]",
+                  "relative inline-flex items-center gap-1 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition-colors hover:text-brand-slate min-[1440px]:px-4 min-[1440px]:text-[15px]",
                   pathname.startsWith("/profil")
-                    ? "text-[#1c353d] after:absolute after:-bottom-2 after:left-3 after:right-3 after:h-[3px] after:rounded-full after:bg-brand-copper after:content-[''] xl:after:left-4 xl:after:right-4"
+                    ? "text-[#1c353d] after:absolute after:-bottom-2 after:left-3 after:right-3 after:h-[3px] after:rounded-full after:bg-brand-copper after:content-[''] min-[1440px]:after:left-4 min-[1440px]:after:right-4"
                     : "text-[#1c353d]/75",
                 )}
               >
@@ -118,7 +124,7 @@ export function SiteNavbar() {
               type="button"
               variant="outline"
               size="icon"
-              className="lg:hidden"
+              className="min-[1360px]:hidden"
               aria-label="Buka menu navigasi"
             >
               <Menu aria-hidden="true" />
