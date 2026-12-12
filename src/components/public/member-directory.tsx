@@ -11,6 +11,7 @@ import {
 import { useReducedMotion } from "framer-motion";
 
 import { MemberCard, type MemberCardData } from "@/components/public/member-card";
+import { Reveal } from "@/components/motion/reveal";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import {
@@ -47,7 +48,8 @@ export function MemberDirectory({
   const activeLabel =
     TEAM_MEMBER_FILTERS.find((filter) => filter.value === activeFilter)?.label ??
     "Semua";
-  const shouldScroll = hasOverflow && filteredMembers.length > 1;
+  const shouldScroll =
+    activeFilter === "ALL" && hasOverflow && filteredMembers.length > 1;
 
   useEffect(() => {
     const viewport = viewportRef.current;
@@ -79,7 +81,7 @@ export function MemberDirectory({
     updateLayout();
 
     return () => resizeObserver.disconnect();
-  }, [filteredMembers.length]);
+  }, [activeFilter, filteredMembers.length]);
 
   useEffect(() => {
     if (viewportRef.current) viewportRef.current.scrollLeft = 0;
@@ -174,7 +176,7 @@ export function MemberDirectory({
         })}
       </div>
 
-      {filteredMembers.length > 0 ? (
+      {activeFilter === "ALL" && filteredMembers.length > 0 ? (
         <section
           aria-label={`Anggota tim: ${activeLabel}`}
           aria-roledescription="carousel"
@@ -283,6 +285,14 @@ export function MemberDirectory({
             </div>
           </div>
         </section>
+      ) : filteredMembers.length > 0 ? (
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredMembers.map((member, index) => (
+            <Reveal key={member.id} delay={index * 0.04}>
+              <MemberCard member={member} />
+            </Reveal>
+          ))}
+        </div>
       ) : (
         <EmptyState
           icon={Users}
