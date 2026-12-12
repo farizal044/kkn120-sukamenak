@@ -1,0 +1,121 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// --- AUTH & USERS ---
+model User {
+  id           String    @id @default(cuid())
+  name         String?
+  email        String    @unique
+  passwordHash String
+  role         Role      @default(ADMIN)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+}
+
+// --- KONTEN PUBLIK ---
+model Program {
+  id             String        @id @default(cuid())
+  slug           String        @unique
+  name           String
+  sector         Sector
+  description    String        @db.Text
+  objectives     String[]
+  targetAudience String[]
+  status         ProgramStatus @default(PLANNED)
+  plannedDate    DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  activities     Activity[]
+  outcomes       Outcome[]
+  media          MediaItem[]
+}
+
+enum Sector {
+  PENDIDIKAN_KESENIAN_OLAHRAGA
+  KESEHATAN
+  EKONOMI_UMKM
+}
+
+enum ProgramStatus {
+  PLANNED
+  ONGOING
+  COMPLETED
+}
+
+model Activity {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  date        DateTime
+  category    String
+  description String   @db.Text
+  location    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  programs    Program[]
+  media       MediaItem[]
+}
+
+model Outcome {
+  id          String   @id @default(cuid())
+  title       String
+  description String   @db.Text
+  verified    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  programs    Program[]
+  evidence    Evidence[]
+}
+
+model Evidence {
+  id        String @id @default(cuid())
+  label     String
+  type      String // "image" | "document" | "link"
+  url       String
+  outcomeId String
+  outcome   Outcome @relation(fields: [outcomeId], references: [id], onDelete: Cascade)
+}
+
+model MediaItem {
+  id               String           @id @default(cuid())
+  title            String
+  type             String           // "image" | "video"
+  secureUrl        String
+  cloudinaryId     String?
+  alt              String
+  caption          String?
+  permissionStatus PermissionStatus @default(RESTRICTED)
+  createdAt        DateTime         @default(now())
+
+  programs         Program[]
+  activities       Activity[]
+}
+
+enum PermissionStatus {
+  APPROVED
+  RESTRICTED
+}
+
+model Member {
+  id             String   @id @default(cuid())
+  name           String
+  role           String
+  photoUrl       String?
+  published      Boolean  @default(false)
+  createdAt      DateTime @default(now())
+}

@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Design tokens — PRD §2.1 */
+    --bg-primary: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --text-main: #1c353d;
+    --text-muted: #64748b;
+    --brand-slate: #2b4c59;
+    --brand-copper: #c89d7e;
+    --brand-gold: #ddbea9;
+
+    /* shadcn/ui tokens (HSL) dipetakan ke palette PRD */
+    --background: 0 0% 100%;
+    --foreground: 196 37% 17%;
+    --card: 0 0% 100%;
+    --card-foreground: 196 37% 17%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 196 37% 17%;
+    --primary: 27 41% 64%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 196 35% 26%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 210 17% 98%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 24 45% 76%;
+    --accent-foreground: 196 37% 17%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 200 18% 88%;
+    --input: 200 18% 88%;
+    --ring: 27 41% 64%;
+    --radius: 0.75rem;
+
+    --sidebar-background: 196 35% 26%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 27 41% 64%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 196 34% 32%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 196 30% 36%;
+    --sidebar-ring: 27 41% 64%;
+
+    --chart-1: 27 41% 64%;
+    --chart-2: 196 35% 26%;
+    --chart-3: 24 45% 76%;
+    --chart-4: 215 16% 47%;
+    --chart-5: 196 37% 17%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans), system-ui, sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-main);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading), Georgia, serif;
+  }
+
+  ::selection {
+    background-color: var(--brand-gold);
+    color: var(--text-main);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}

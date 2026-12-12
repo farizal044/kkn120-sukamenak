@@ -1,0 +1,46 @@
+import assert from "node:assert/strict";
+import { PrismaClient } from "@prisma/client";
+
+const prisma = new PrismaClient();
+
+const EXPECTED_TABLES = [
+  "User",
+  "Program",
+  "Activity",
+  "Outcome",
+  "Evidence",
+  "MediaItem",
+  "Member",
+];
+
+const EXPECTED_ENUMS = ["Role", "Sector", "ProgramStatus", "PermissionStatus"];
+
+try {
+  const tables = await prisma.$queryRaw`
+    SELECT table_name FROM information_schema.tables
+    WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
+    ORDER BY table_name
+  `;
+  const tableNames = tables.map((row) => row.table_name);
+  assert.deepEqual(EXPECTED_TABLES.filter((name) => tableNames.includes(name)), EXPECTED_TABLES);
+
+  const enums = await prisma.$queryRaw`
+    SELECT t.typname AS name
+    FROM pg_type t
+    JOIN pg_namespace n ON n.oid = t.typnamespace
+    WHERE t.typtype = 'e' AND n.nspname = 'public'
+    ORDER BY t.typname
+  `;
+  const enumNames = enums.map((row) => row.name);
+  assert.deepEqual(EXPECTED_ENUMS.filter((name) => enumNames.includes(name)), EXPECTED_ENUMS);
+
+  const adminCount = await prisma.user.count({ where: { role: "SUPER_ADMIN" } });
+  assert.ok(adminCount >= 1, "Seed SUPER_ADMIN belum dijalankan");
+
+  console.log("OK — 7 tabel, 4 enum, dan SUPER_ADMIN terverifikasi di Supabase.");
+} catch (error) {
+  console.error("FAIL — verifikasi schema database:", error);
+  process.exitCode = 1;
+} finally {
+  await prisma.$disconnect();
+}

@@ -1,0 +1,69 @@
+import {
+  CalendarDays,
+  FolderKanban,
+  Images,
+  LayoutDashboard,
+  Users,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
+import type { PermissionStatus, ProgramStatus, Role, Sector } from "@prisma/client";
+
+export type AdminNavItem = {
+  title: string;
+  href: string;
+  icon: LucideIcon;
+  superAdminOnly?: boolean;
+};
+
+export const ADMIN_NAV: AdminNavItem[] = [
+  { title: "Dashboard", href: "/admin", icon: LayoutDashboard },
+  { title: "Program Kerja", href: "/admin/programs", icon: FolderKanban },
+  { title: "Kegiatan", href: "/admin/activities", icon: CalendarDays },
+  { title: "Media", href: "/admin/media", icon: Images },
+  { title: "Tim", href: "/admin/members", icon: UserRound },
+  { title: "Users", href: "/admin/users", icon: Users, superAdminOnly: true },
+];
+
+export const ROLE_LABELS: Record<Role, string> = {
+  SUPER_ADMIN: "Super Admin",
+  ADMIN: "Admin",
+};
+
+export const SECTOR_LABELS: Record<Sector, string> = {
+  PENDIDIKAN_KESENIAN_OLAHRAGA: "Pendidikan, Kesenian & Olahraga",
+  KESEHATAN: "Kesehatan",
+  EKONOMI_UMKM: "Ekonomi & UMKM",
+};
+
+export const PROGRAM_STATUS_META: Record<
+  ProgramStatus,
+  { label: string; className: string }
+> = {
+  PLANNED: {
+    label: "Direncanakan",
+    className: "border-slate-200 bg-slate-100 text-slate-600",
+  },
+  ONGOING: {
+    label: "Sedang Berjalan",
+    className: "border-brand-copper/30 bg-brand-copper/15 text-[#8a5f40]",
+  },
+  COMPLETED: {
+    label: "Selesai",
+    className: "border-brand-slate/20 bg-brand-slate/10 text-brand-slate",
+  },
+};
+
+export const PERMISSION_STATUS_META: Record<
+  PermissionStatus,
+  { label: string; className: string }
+> = {
+  APPROVED: {
+    label: "Disetujui (tampil publik)",
+    className: "border-emerald-200 bg-emerald-50 text-emerald-700",
+  },
+  RESTRICTED: {
+    label: "Dibatasi (tidak tampil publik)",
+    className: "border-amber-200 bg-amber-50 text-amber-700",
+  },
+};

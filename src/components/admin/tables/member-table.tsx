@@ -1,0 +1,84 @@
+"use client";
+
+import Link from "next/link";
+import type { ColumnDef } from "@tanstack/react-table";
+import { Pencil } from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { DataTable } from "@/components/admin/data-table";
+import { DeleteButton } from "@/components/admin/delete-button";
+import { deleteMember } from "@/server/actions/member";
+
+export type MemberRow = {
+  id: string;
+  name: string;
+  role: string;
+  photoUrl: string | null;
+  published: boolean;
+};
+
+const columns: ColumnDef<MemberRow>[] = [
+  {
+    accessorKey: "name",
+    header: "Nama",
+    cell: ({ row }) => (
+      <span className="font-medium text-text-main">{row.original.name}</span>
+    ),
+  },
+  {
+    accessorKey: "role",
+    header: "Peran",
+    cell: ({ row }) => (
+      <span className="text-sm text-text-muted">{row.original.role}</span>
+    ),
+  },
+  {
+    accessorKey: "published",
+    header: "Tampil di Publik",
+    cell: ({ row }) => (
+      <Badge
+        variant="outline"
+        className={
+          row.original.published
+            ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+            : "border-slate-200 bg-slate-100 text-slate-600"
+        }
+      >
+        {row.original.published ? "Ya" : "Tidak"}
+      </Badge>
+    ),
+  },
+  {
+    id: "actions",
+    header: () => <span className="sr-only">Aksi</span>,
+    cell: ({ row }) => (
+      <div className="flex justify-end gap-1">
+        <Button asChild variant="ghost" size="icon">
+          <Link
+            href={`/admin/members/${row.original.id}/edit`}
+            aria-label={`Edit ${row.original.name}`}
+          >
+            <Pencil aria-hidden="true" />
+          </Link>
+        </Button>
+        <DeleteButton
+          id={row.original.id}
+          label={row.original.name}
+          action={deleteMember}
+        />
+      </div>
+    ),
+  },
+];
+
+export function MemberTable({ data }: { data: MemberRow[] }) {
+  return (
+    <DataTable
+      columns={columns}
+      data={data}
+      searchPlaceholder="Cari nama atau peran..."
+      emptyMessage="Belum ada anggota tim. Tambahkan anggota pertama."
+    />
+  );
+}

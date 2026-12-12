@@ -1,0 +1,67 @@
+import Link from "next/link";
+import { CalendarDays, MapPin } from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+
+export type ActivityCardData = {
+  id: string;
+  title: string;
+  dateLabel: string;
+  category: string;
+  description: string;
+  location: string | null;
+  programs: { name: string; slug: string }[];
+};
+
+export function ActivityCard({ activity }: { activity: ActivityCardData }) {
+  return (
+    <Card className="h-full shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
+      <CardContent className="flex h-full flex-col gap-4 p-5 sm:p-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge
+            variant="outline"
+            className="border-brand-copper/30 bg-brand-copper/10 text-[#8a5f40]"
+          >
+            {activity.category}
+          </Badge>
+          <span className="inline-flex items-center gap-1 text-xs text-text-muted">
+            <CalendarDays className="size-3.5" aria-hidden="true" />
+            {activity.dateLabel}
+          </span>
+        </div>
+
+        <div className="space-y-2">
+          <h3 className="font-heading text-xl leading-snug text-text-main">
+            {activity.title}
+          </h3>
+          <p className="line-clamp-3 text-sm leading-relaxed text-text-muted">
+            {activity.description}
+          </p>
+        </div>
+
+        <div className="mt-auto space-y-2 border-t pt-4 text-xs text-text-muted">
+          {activity.location ? (
+            <p className="inline-flex items-center gap-1.5">
+              <MapPin className="size-3.5" aria-hidden="true" />
+              {activity.location}
+            </p>
+          ) : null}
+          {activity.programs.length > 0 ? (
+            <div className="flex flex-wrap gap-1.5">
+              {activity.programs.map((program) => (
+                <Link
+                  key={program.slug}
+                  href={`/program-kerja/${program.slug}`}
+                  className="rounded-full border px-2 py-0.5 text-[11px] text-text-muted transition-colors hover:border-brand-copper hover:text-brand-slate"
+                >
+                  {program.name}
+                </Link>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
