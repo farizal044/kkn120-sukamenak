@@ -49,35 +49,38 @@ export function SiteNavbar() {
           : "border-b border-transparent bg-transparent",
       )}
     >
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:h-20 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-20 w-full max-w-[1600px] items-center justify-between gap-6 px-4 sm:h-24 sm:px-8 lg:px-20">
         <Link
           href="/"
-          className="flex min-w-0 items-center gap-3"
+          className="flex min-w-0 items-center gap-3.5"
           aria-label={`${siteConfig.name} — beranda`}
         >
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-slate font-heading text-sm font-semibold text-brand-gold">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-slate font-heading text-sm font-semibold text-white sm:size-12 sm:text-base">
             120
           </span>
           <span className="min-w-0">
-            <span className="block truncate font-heading text-base leading-tight text-text-main sm:text-lg">
+            <span className="block truncate font-heading text-lg leading-tight text-[#1c353d] sm:text-xl">
               {siteConfig.name}
             </span>
-            <span className="block truncate text-[11px] uppercase tracking-[0.18em] text-text-muted">
+            <span className="block truncate text-[10px] uppercase tracking-[0.22em] text-[#1c353d]/70 sm:text-[11px]">
               {siteConfig.university}
             </span>
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigasi utama">
+        <nav
+          className="hidden items-center gap-1 lg:flex xl:gap-3"
+          aria-label="Navigasi utama"
+        >
           {MAIN_NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               className={cn(
-                "rounded-md px-3 py-2 text-sm transition-colors hover:bg-brand-copper/10 hover:text-brand-slate",
+                "relative rounded-md px-3 py-2 text-sm font-medium transition-colors hover:text-brand-slate xl:px-4 xl:text-[15px]",
                 isActive(pathname, item.href)
-                  ? "font-medium text-brand-slate"
-                  : "text-text-muted",
+                  ? "text-[#1c353d] after:absolute after:-bottom-2 after:left-3 after:right-3 after:h-[3px] after:rounded-full after:bg-brand-copper after:content-[''] xl:after:left-4 xl:after:right-4"
+                  : "text-[#1c353d]/75",
               )}
             >
               {item.title}
@@ -89,10 +92,10 @@ export function SiteNavbar() {
               <button
                 type="button"
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-md px-3 py-2 text-sm transition-colors hover:bg-brand-copper/10 hover:text-brand-slate",
+                  "relative inline-flex items-center gap-1 rounded-md px-3 py-2 text-sm font-medium transition-colors hover:text-brand-slate xl:px-4 xl:text-[15px]",
                   pathname.startsWith("/profil")
-                    ? "font-medium text-brand-slate"
-                    : "text-text-muted",
+                    ? "text-[#1c353d] after:absolute after:-bottom-2 after:left-3 after:right-3 after:h-[3px] after:rounded-full after:bg-brand-copper after:content-[''] xl:after:left-4 xl:after:right-4"
+                    : "text-[#1c353d]/75",
                 )}
               >
                 Profil

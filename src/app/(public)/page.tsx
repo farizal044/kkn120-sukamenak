@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
+  FileText,
   GraduationCap,
   HeartPulse,
   Images,
@@ -52,65 +54,71 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="relative overflow-hidden">
+      <section className="relative -mt-20 flex min-h-svh w-full items-center overflow-hidden sm:-mt-24">
+        <Image
+          src="/images/bg-desa.png"
+          alt="Kantor Desa Sukamenak dengan latar langit cerah"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-white/25" aria-hidden="true" />
         <div
-          className="pointer-events-none absolute -right-32 -top-24 size-96 rounded-full bg-brand-gold/30 blur-3xl"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(255,255,255,0.85)_0%,rgba(255,255,255,0.52)_38%,rgba(255,255,255,0.16)_66%,rgba(255,255,255,0)_86%)]"
           aria-hidden="true"
         />
         <div
-          className="pointer-events-none absolute -bottom-24 -left-24 size-72 rounded-full bg-brand-copper/20 blur-3xl"
+          className="absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-white/45 via-white/20 to-transparent"
           aria-hidden="true"
         />
+        <svg
+          className="pointer-events-none absolute -bottom-6 -left-12 h-56 w-[26rem] sm:h-72 sm:w-[36rem] lg:h-80 lg:w-[32rem]"
+          viewBox="0 0 600 320"
+          fill="none"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="hero-wave-gradient" x1="0" y1="0.1" x2="1" y2="0.9">
+              <stop stopColor="#cfe08a" />
+              <stop offset="0.55" stopColor="#7fae74" />
+              <stop offset="1" stopColor="#2e6463" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M-20 320 C 10 190 70 118 150 124 C 240 131 300 224 360 320 Z"
+            fill="url(#hero-wave-gradient)"
+          />
+          <path
+            d="M-20 320 C 50 232 110 196 185 210 C 255 223 315 272 360 320 Z"
+            fill="#2e6463"
+            opacity="0.45"
+          />
+        </svg>
 
-        <div className="relative mx-auto grid w-full max-w-6xl gap-12 px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-16 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:px-8 lg:pb-24 lg:pt-20">
-          <Reveal className="max-w-2xl space-y-6">
-            <p className="inline-flex items-center gap-2 rounded-full border border-brand-copper/30 bg-brand-copper/10 px-3 py-1 text-xs font-medium uppercase tracking-[0.22em] text-[#8a5f40]">
-              {siteConfig.university}
-            </p>
-            <h1 className="font-heading text-4xl leading-[1.1] text-text-main sm:text-5xl lg:text-6xl">
-              {siteConfig.name}
-            </h1>
-            <p className="max-w-xl text-base leading-relaxed text-text-muted sm:text-lg">
-              {siteConfig.description}
-            </p>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg">
-                <Link href="/program-kerja">
-                  Jelajahi Program Kerja
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
-              <Button asChild variant="outline" size="lg">
-                <Link href="/dokumentasi">Lihat Dokumentasi</Link>
-              </Button>
-            </div>
-          </Reveal>
-
-          <Reveal delay={0.1}>
-            <div className="relative overflow-hidden rounded-2xl bg-brand-slate p-8 text-white shadow-xl sm:p-10">
-              <div
-                className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(221,190,169,0.28),transparent_60%)]"
-                aria-hidden="true"
-              />
-              <div className="relative space-y-6">
-                <p className="text-xs font-medium uppercase tracking-[0.3em] text-brand-gold">
-                  Program Pengabdian
-                </p>
-                <p className="font-heading text-5xl leading-none text-brand-gold sm:text-6xl">
-                  120
-                </p>
-                <div className="space-y-1">
-                  <p className="font-heading text-2xl">{siteConfig.village}</p>
-                  <p className="text-sm text-white/70">{siteConfig.university}</p>
-                </div>
-                <div className="grid gap-2 border-t border-white/15 pt-6 text-sm text-white/75">
-                  <p>Profil KKN dan desa</p>
-                  <p>Program kerja & kegiatan</p>
-                  <p>Hasil, dampak, dan dokumentasi</p>
-                </div>
-              </div>
-            </div>
-          </Reveal>
+        <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center px-4 pb-20 pt-24 text-center sm:px-6 sm:pb-32 sm:pt-20">
+          <h1 className="font-heading text-[2.5rem] font-semibold leading-[1.1] text-[#1c353d] sm:text-6xl lg:text-7xl">
+            {siteConfig.name}
+          </h1>
+          <p className="mt-5 max-w-[45rem] text-sm leading-relaxed text-[#1c353d]/80 sm:mt-4 sm:text-lg lg:text-xl">
+            {siteConfig.description}
+          </p>
+          <div className="mt-8 flex w-full flex-col items-center justify-center gap-3 sm:mt-7 sm:w-auto sm:flex-row sm:gap-4">
+            <Link
+              href="/program-kerja"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-slate px-8 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand-slate/25 transition-colors hover:bg-[#1f3a45] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-slate sm:w-auto sm:text-base"
+            >
+              Jelajahi Program Kerja
+              <ArrowRight className="size-5" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/dokumentasi"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-8 py-3.5 text-sm font-semibold text-brand-slate shadow-lg shadow-brand-slate/15 transition-colors hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-slate focus-visible:ring-offset-2 sm:w-auto sm:text-base"
+            >
+              <FileText className="size-5" aria-hidden="true" />
+              Lihat Dokumentasi
+            </Link>
+          </div>
         </div>
       </section>
 
