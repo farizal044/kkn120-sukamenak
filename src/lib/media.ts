@@ -15,3 +15,15 @@ const MEMBER_PHOTO_PUBLIC_ID_PATTERN =
 export function isMemberPhotoCloudinaryId(value: string): boolean {
   return MEMBER_PHOTO_PUBLIC_ID_PATTERN.test(value);
 }
+
+export const CONTENT_COVER_PUBLIC_ID_PREFIX = {
+  program: "kkn120-program-cover-",
+  activity: "kkn120-activity-cover-",
+} as const;
+
+const CONTENT_COVER_PUBLIC_ID_PATTERN =
+  /^(?:kkn-sukamenak-120\/covers\/(?:programs|activities)\/)?kkn120-(?:program|activity)-cover-[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i;
+
+export function isContentCoverCloudinaryId(value: string): boolean {
+  return CONTENT_COVER_PUBLIC_ID_PATTERN.test(value);
+}

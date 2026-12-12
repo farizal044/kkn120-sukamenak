@@ -70,7 +70,8 @@ Search Console and submit `/sitemap.xml` to help Google discover public pages.
 Google decides when and whether pages are indexed; publishing a sitemap cannot
 guarantee search placement.
 
-The admin uploads team photos directly to Cloudinary with a short-lived signed
-upload. The resulting Cloudinary asset ID is saved with the member record, and
-replacing or deleting the member also cleans up the managed photo when
-Cloudinary is available.
+The admin uploads team photos and Program Kerja/Kegiatan cover images directly
+to Cloudinary with short-lived signed uploads. Managed Cloudinary asset IDs are
+saved with their records, and replacing or deleting a photo also cleans up the
+managed asset when Cloudinary is available. Apply pending database migrations
+before deploying schema changes.

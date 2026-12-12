@@ -24,8 +24,14 @@ type MediaUploadProps = {
   value: UploadedMedia | null;
   onChange: (value: UploadedMedia | null) => void;
   alt?: string;
-  uploadEndpoint?: "/api/upload" | "/api/upload/member-photo";
+  uploadEndpoint?:
+    | "/api/upload"
+    | "/api/upload/member-photo"
+    | "/api/upload/content-cover?type=program"
+    | "/api/upload/content-cover?type=activity";
   imageOnly?: boolean;
+  imageOnlyLabel?: string;
+  onUploadingChange?: (uploading: boolean) => void;
   disabled?: boolean;
 };
 
@@ -56,6 +62,8 @@ export function MediaUpload({
   alt = "Pratinjau media",
   uploadEndpoint = "/api/upload",
   imageOnly = false,
+  imageOnlyLabel = "Pilih foto anggota",
+  onUploadingChange,
   disabled = false,
 }: MediaUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -88,6 +96,7 @@ export function MediaUpload({
     }
 
     setIsUploading(true);
+    onUploadingChange?.(true);
     try {
       const signatureResponse = await fetch(uploadEndpoint, { method: "POST" });
       const signature = (await signatureResponse.json()) as SignatureResponse;
@@ -149,6 +158,7 @@ export function MediaUpload({
       toast.error(message);
     } finally {
       setIsUploading(false);
+      onUploadingChange?.(false);
       if (inputRef.current) {
         inputRef.current.value = "";
       }
@@ -225,7 +235,7 @@ export function MediaUpload({
             {isUploading
               ? "Mengunggah..."
               : imageOnly
-                ? "Pilih foto anggota"
+                ? imageOnlyLabel
                 : "Pilih file untuk diunggah"}
           </span>
           <span className="flex items-center gap-1 text-xs text-text-muted">

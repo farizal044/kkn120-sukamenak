@@ -100,6 +100,7 @@ before(async () => {
       targetAudience: ["Ibu dan balita"],
       status: "ONGOING",
       plannedDate: new Date("2026-02-01"),
+      coverUrl: "https://res.cloudinary.com/demo/image/upload/sample.jpg",
       activities: {
         create: {
           slug: ACTIVITY_ONE_SLUG,
@@ -109,6 +110,7 @@ before(async () => {
           description:
             "Kegiatan penyuluhan gizi untuk masyarakat desa pada pengujian fase empat.",
           location: "Balai Desa Sukamenak",
+          coverUrl: "https://res.cloudinary.com/demo/image/upload/sample.jpg",
         },
       },
     },
@@ -288,6 +290,7 @@ test("TC-P4-04 — Detail program: tujuan, sasaran, kegiatan, hasil verified, me
   const html = await getHtml(`/program-kerja/${PROGRAM_SLUG}`);
 
   await expectContains(html, PROGRAM_NAME, "detail program");
+  await expectContains(html, "sample.jpg", "foto sampul detail program");
   await expectContains(html, "Meningkatkan kesadaran gizi masyarakat", "detail program");
   await expectContains(html, "Ibu dan balita", "detail program");
   await expectContains(html, ACTIVITY_ONE, "detail program");
@@ -342,12 +345,12 @@ test("TC-P4-06 — Hasil & dampak hanya menampilkan outcome verified + bukti", a
 test("TC-P4-07 — Tim hanya menampilkan member published", async () => {
   const html = await getHtml("/tim");
 
-  await expectContains(
+  await expectAbsent(
     html,
     'alt="Foto anggota tim KKN Sukamenak 120, kategori Bendahara"',
     "tim",
   );
-  await expectContains(
+  await expectAbsent(
     html,
     'alt="Foto anggota tim KKN Sukamenak 120, kategori Sekretaris"',
     "tim",
@@ -365,47 +368,14 @@ test("TC-P4-07 — Tim hanya menampilkan member published", async () => {
   await page
     .getByRole("button", { name: "Steering committee", exact: true })
     .waitFor();
-
-  await page.getByRole("button", { name: "DPL", exact: true }).click();
-  await page.waitForTimeout(150);
   assert.equal(
-    await page
-      .getByRole("img", {
-        name: "Foto anggota tim KKN Sukamenak 120, kategori Bendahara",
-      })
-      .count(),
+    await page.getByRole("button", { name: "Bendahara", exact: true }).count(),
     0,
   );
   assert.equal(
-    await page
-      .getByRole("img", {
-        name: "Foto anggota tim KKN Sukamenak 120, kategori Sekretaris",
-      })
-      .count(),
+    await page.getByRole("button", { name: "Sekretaris", exact: true }).count(),
     0,
   );
-
-  await page.getByRole("button", { name: "Bendahara", exact: true }).click();
-  await page
-    .getByRole("img", {
-      name: "Foto anggota tim KKN Sukamenak 120, kategori Bendahara",
-    })
-    .waitFor();
-  assert.equal(
-    await page
-      .getByRole("img", {
-        name: "Foto anggota tim KKN Sukamenak 120, kategori Sekretaris",
-      })
-      .count(),
-    0,
-  );
-
-  await page.getByRole("button", { name: "Sekretaris", exact: true }).click();
-  await page
-    .getByRole("img", {
-      name: "Foto anggota tim KKN Sukamenak 120, kategori Sekretaris",
-    })
-    .waitFor();
 });
 
 test("TC-P4-08 — Dokumentasi: media APPROVED + lightbox navigasi", async () => {
@@ -550,6 +520,7 @@ test("TC-P4-14 — Detail kegiatan: deskripsi lengkap, program terkait, metadata
   const html = await getHtml(`/kegiatan/${ACTIVITY_ONE_SLUG}`);
 
   await expectContains(html, ACTIVITY_ONE, "detail kegiatan");
+  await expectContains(html, "sample.jpg", "foto sampul detail kegiatan");
   await expectContains(html, "Deskripsi Kegiatan", "detail kegiatan");
   await expectContains(
     html,

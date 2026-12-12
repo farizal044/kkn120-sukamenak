@@ -162,6 +162,13 @@ test("TC-P3-02 — Upload API hanya untuk admin dan menangani Cloudinary belum d
   );
   assert.equal(anonymousMemberPhoto.status, 401);
 
+  const anonymousContentCover = await request(
+    baseUrl,
+    "/api/upload/content-cover?type=program",
+    { method: "POST" },
+  );
+  assert.equal(anonymousContentCover.status, 401);
+
   const login = await signInWithCredentials(baseUrl, {
     email: env.ADMIN_EMAIL,
     password: env.ADMIN_PASSWORD,
@@ -193,6 +200,33 @@ test("TC-P3-02 — Upload API hanya untuk admin dan menangani Cloudinary belum d
   } else {
     assert.equal(memberPhotoResponse.status, 503);
   }
+
+  for (const [type, prefix, folder] of [
+    ["program", "kkn120-program-cover-", "kkn-sukamenak-120/covers/programs"],
+    ["activity", "kkn120-activity-cover-", "kkn-sukamenak-120/covers/activities"],
+  ]) {
+    const coverResponse = await request(
+      baseUrl,
+      `/api/upload/content-cover?type=${type}`,
+      { method: "POST", jar: login.jar },
+    );
+    const coverBody = await coverResponse.json();
+    if (cloudinaryConfigured) {
+      assert.equal(coverResponse.status, 200);
+      assert.equal(coverBody.resourceType, "image");
+      assert.equal(coverBody.folder, folder);
+      assert.ok(coverBody.publicId.startsWith(prefix));
+    } else {
+      assert.equal(coverResponse.status, 503);
+    }
+  }
+
+  const invalidCoverType = await request(
+    baseUrl,
+    "/api/upload/content-cover?type=member",
+    { method: "POST", jar: login.jar },
+  );
+  assert.equal(invalidCoverType.status, 400);
 });
 
 test("TC-P3-SEO-01 — Robots, sitemap, dan icon website tersedia", async () => {
@@ -251,6 +285,7 @@ test("TC-P3-04 — Validasi form program menampilkan pesan error", async () => {
 
 test("TC-P3-05 — Buat program dengan dua tujuan & dua sasaran", async () => {
   await page.goto(`${baseUrl}/admin/programs/new`);
+  await page.getByRole("button", { name: "Pilih foto program" }).waitFor();
 
   await page.getByLabel("Nama Program").fill(data.program);
   await chooseOption("Sektor", "Kesehatan");
@@ -297,6 +332,7 @@ test("TC-P3-06 — Pencarian tabel dan edit program (slug ikut diperbarui)", asy
 
 test("TC-P3-07 — Buat kegiatan dan kaitkan ke program", async () => {
   await page.goto(`${baseUrl}/admin/activities/new`);
+  await page.getByRole("button", { name: "Pilih foto kegiatan" }).waitFor();
 
   await page.getByLabel("Judul Kegiatan").fill(data.activity);
   await page.getByLabel("Tanggal").fill("2026-12-20");
@@ -338,7 +374,17 @@ test("TC-P3-09 — CRUD nama admin-only, foto, dan peran anggota tim", async () 
   await page.getByLabel("Nama Anggota (opsional)").fill(data.memberName);
   await page.getByRole("button", { name: /Pilih foto anggota/ }).waitFor();
   await page.getByLabel("URL Foto").fill(data.memberPhotoUrl);
-  await page.getByRole("button", { name: "Bendahara", exact: true }).click();
+  assert.equal(
+    await page.getByRole("button", { name: "Bendahara", exact: true }).count(),
+    0,
+    "Peran Bendahara tidak lagi tersedia di formulir",
+  );
+  assert.equal(
+    await page.getByRole("button", { name: "Sekretaris", exact: true }).count(),
+    0,
+    "Peran Sekretaris tidak lagi tersedia di formulir",
+  );
+  await page.getByRole("button", { name: "Acara", exact: true }).click();
   await chooseOption("Visibilitas", "Tampilkan di halaman publik");
   await page.getByRole("button", { name: "Simpan Anggota" }).click();
 
@@ -353,7 +399,7 @@ test("TC-P3-09 — CRUD nama admin-only, foto, dan peran anggota tim", async () 
   assert.equal(await rowText(data.member), 1);
   const memberRow = page.locator("table tr").filter({ hasText: data.member });
   await memberRow.getByText("Ya", { exact: true }).waitFor();
-  await memberRow.getByText("Bendahara", { exact: true }).waitFor();
+  await memberRow.getByText("Acara", { exact: true }).waitFor();
 
   const publicTeamResponse = await request(baseUrl, "/tim");
   assert.equal(publicTeamResponse.status, 200);
@@ -365,7 +411,7 @@ test("TC-P3-09 — CRUD nama admin-only, foto, dan peran anggota tim", async () 
   await page.getByRole("link", { name: `Edit ${data.member}` }).click();
   await page.getByRole("heading", { name: "Edit Anggota Tim" }).waitFor();
   await page.getByLabel("Nama Anggota (opsional)").fill(data.memberNameEdited);
-  await page.getByRole("button", { name: "Sekretaris", exact: true }).click();
+  await page.getByRole("button", { name: "Steering committee", exact: true }).click();
   await page.getByRole("button", { name: "Simpan Perubahan" }).click();
 
   await waitForToast("Anggota tim berhasil diperbarui.");
@@ -374,7 +420,7 @@ test("TC-P3-09 — CRUD nama admin-only, foto, dan peran anggota tim", async () 
   await page
     .locator("table tr")
     .filter({ hasText: data.member })
-    .getByText("Sekretaris", { exact: true })
+    .getByText("Steering committee", { exact: true })
     .waitFor();
 
   const updatedPublicTeamResponse = await request(baseUrl, "/tim");

@@ -4,6 +4,7 @@ import {
   isCloudinaryUrl,
   isMemberPhotoCloudinaryId,
 } from "@/lib/media";
+import { isDeprecatedTeamMemberRole } from "@/lib/constants";
 
 export const memberSchema = z.object({
   name: z
@@ -14,7 +15,10 @@ export const memberSchema = z.object({
     .string()
     .trim()
     .min(2, "Peran minimal 2 karakter")
-    .max(100, "Peran maksimal 100 karakter"),
+    .max(100, "Peran maksimal 100 karakter")
+    .refine((role) => !isDeprecatedTeamMemberRole(role), {
+      message: "Pilih peran lain; Sekretaris dan Bendahara dikelola sebagai Steering committee.",
+    }),
   photoUrl: z.union([
     z.literal(""),
     z

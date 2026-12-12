@@ -46,6 +46,8 @@ export default async function EditActivityPage({
           description: activity.description,
           location: activity.location ?? "",
           programIds: activity.programs.map((program) => program.id),
+          coverUrl: activity.coverUrl ?? "",
+          coverCloudinaryId: activity.coverCloudinaryId ?? "",
         }}
       />
     </FormShell>

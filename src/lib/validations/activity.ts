@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { coverImageFields, validateCoverImage } from "@/lib/validations/cover-image";
+
 export const activitySchema = z.object({
   title: z
     .string()
@@ -29,6 +31,7 @@ export const activitySchema = z.object({
     .max(150, "Lokasi maksimal 150 karakter")
     .optional(),
   programIds: z.array(z.string().min(1)),
-});
+  ...coverImageFields,
+}).superRefine(validateCoverImage);
 
 export type ActivityFormValues = z.infer<typeof activitySchema>;

@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { ActivityCard } from "@/components/public/activity-card";
+import { ContentDetailHero } from "@/components/public/content-detail-hero";
 import { MediaGallery } from "@/components/public/media-gallery";
 import { PageHero } from "@/components/public/page-hero";
 import { Reveal } from "@/components/motion/reveal";
@@ -54,33 +55,76 @@ export default async function ProgramDetailPage({
 
   return (
     <>
-      <PageHero eyebrow="Program Kerja" title={program.name}>
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge
-            variant="outline"
-            className="border-brand-copper/30 bg-brand-copper/10 text-[#8a5f40]"
+      {program.coverUrl ? (
+        <ContentDetailHero
+          eyebrow="Program Kerja"
+          title={program.name}
+          coverUrl={program.coverUrl}
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge
+              variant="outline"
+              className="border-white/30 bg-slate-950/35 text-white"
+            >
+              {SECTOR_LABELS[program.sector]}
+            </Badge>
+            <Badge variant="outline" className={status.className}>
+              {status.label}
+            </Badge>
+            {program.plannedDate ? (
+              <span className="inline-flex items-center gap-1.5 text-xs text-white/90">
+                <CalendarDays className="size-3.5" aria-hidden="true" />
+                Rencana: {formatLongDate(program.plannedDate)}
+              </span>
+            ) : null}
+          </div>
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+            className="-ml-2 text-white hover:bg-white/15 hover:text-white"
           >
-            {SECTOR_LABELS[program.sector]}
-          </Badge>
-          <Badge variant="outline" className={status.className}>
-            {status.label}
-          </Badge>
-          {program.plannedDate ? (
-            <span className="inline-flex items-center gap-1.5 text-xs text-text-muted">
-              <CalendarDays className="size-3.5" aria-hidden="true" />
-              Rencana: {formatLongDate(program.plannedDate)}
-            </span>
-          ) : null}
-        </div>
-        <Button asChild variant="ghost" size="sm" className="-ml-2 mt-4">
-          <Link href="/program-kerja">
-            <ArrowLeft aria-hidden="true" />
-            Kembali ke daftar program
-          </Link>
-        </Button>
-      </PageHero>
+            <Link href="/program-kerja">
+              <ArrowLeft aria-hidden="true" />
+              Kembali ke daftar program
+            </Link>
+          </Button>
+        </ContentDetailHero>
+      ) : (
+        <PageHero eyebrow="Program Kerja" title={program.name}>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge
+              variant="outline"
+              className="border-brand-copper/30 bg-brand-copper/10 text-[#8a5f40]"
+            >
+              {SECTOR_LABELS[program.sector]}
+            </Badge>
+            <Badge variant="outline" className={status.className}>
+              {status.label}
+            </Badge>
+            {program.plannedDate ? (
+              <span className="inline-flex items-center gap-1.5 text-xs text-text-muted">
+                <CalendarDays className="size-3.5" aria-hidden="true" />
+                Rencana: {formatLongDate(program.plannedDate)}
+              </span>
+            ) : null}
+          </div>
+          <Button asChild variant="ghost" size="sm" className="-ml-2 mt-4">
+            <Link href="/program-kerja">
+              <ArrowLeft aria-hidden="true" />
+              Kembali ke daftar program
+            </Link>
+          </Button>
+        </PageHero>
+      )}
 
-      <div className="mx-auto w-full max-w-6xl space-y-14 px-4 py-14 sm:px-6 lg:px-8">
+      <div
+        className={`mx-auto w-full max-w-6xl space-y-14 px-4 pb-14 sm:px-6 lg:px-8 ${
+          program.coverUrl
+            ? "relative z-10 -mt-20 rounded-t-3xl bg-background pt-10 shadow-[0_-24px_70px_rgba(15,23,42,0.12)] sm:-mt-24 sm:pt-12"
+            : "py-14"
+        }`}
+      >
         <div className="grid gap-10 lg:grid-cols-[1.4fr_0.6fr]">
           <Reveal>
             <article className="space-y-4">
@@ -163,6 +207,7 @@ export default async function ProgramDetailPage({
                       category: activity.category,
                       description: activity.description,
                       location: activity.location,
+                      coverUrl: activity.coverUrl,
                       programs: [],
                     }}
                   />

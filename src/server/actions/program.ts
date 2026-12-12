@@ -1,6 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
+import { deleteContentCoverAsset } from "@/lib/cloudinary";
 import { slugify, uniqueSlug } from "@/lib/slug";
 import type { ActionResult } from "@/lib/types";
 import {
@@ -50,6 +51,8 @@ export async function createProgram(
       targetAudience: data.targetAudience,
       status: data.status,
       plannedDate: toDate(data.plannedDate),
+      coverUrl: data.coverUrl || null,
+      coverCloudinaryId: data.coverCloudinaryId || null,
     },
   });
 
@@ -73,7 +76,12 @@ export async function updateProgram(
 
   const existing = await prisma.program.findUnique({
     where: { id },
-    select: { id: true, slug: true, name: true },
+    select: {
+      id: true,
+      slug: true,
+      name: true,
+      coverCloudinaryId: true,
+    },
   });
   if (!existing) {
     return { ok: false, message: "Program kerja tidak ditemukan." };
@@ -98,14 +106,35 @@ export async function updateProgram(
       targetAudience: data.targetAudience,
       status: data.status,
       plannedDate: toDate(data.plannedDate),
+      coverUrl: data.coverUrl || null,
+      coverCloudinaryId: data.coverCloudinaryId || null,
     },
   });
+
+  let warning: string | undefined;
+  const nextCoverId = data.coverCloudinaryId || null;
+  if (existing.coverCloudinaryId && existing.coverCloudinaryId !== nextCoverId) {
+    try {
+      await deleteContentCoverAsset(existing.coverCloudinaryId);
+    } catch {
+      console.error("Could not remove the previous program cover from Cloudinary.", {
+        programId: id,
+        cloudinaryId: existing.coverCloudinaryId,
+      });
+      warning =
+        "Perubahan tersimpan, tetapi foto sampul lama belum terhapus dari Cloudinary.";
+    }
+  }
 
   revalidateContent("program", {
     slug,
     previousSlug: existing.slug !== slug ? existing.slug : undefined,
   });
-  return { ok: true, message: "Program kerja berhasil diperbarui." };
+  return {
+    ok: true,
+    message: "Program kerja berhasil diperbarui.",
+    warning,
+  };
 }
 
 export async function deleteProgram(id: string): Promise<ActionResult> {
@@ -113,7 +142,7 @@ export async function deleteProgram(id: string): Promise<ActionResult> {
 
   const existing = await prisma.program.findUnique({
     where: { id },
-    select: { slug: true },
+    select: { slug: true, coverCloudinaryId: true },
   });
   if (!existing) {
     return { ok: false, message: "Program kerja tidak ditemukan." };
@@ -121,6 +150,24 @@ export async function deleteProgram(id: string): Promise<ActionResult> {
 
   await prisma.program.delete({ where: { id } });
 
+  let warning: string | undefined;
+  if (existing.coverCloudinaryId) {
+    try {
+      await deleteContentCoverAsset(existing.coverCloudinaryId);
+    } catch {
+      console.error("Could not remove the program cover from Cloudinary.", {
+        programId: id,
+        cloudinaryId: existing.coverCloudinaryId,
+      });
+      warning =
+        "Program terhapus, tetapi foto sampulnya belum terhapus dari Cloudinary.";
+    }
+  }
+
   revalidateContent("program", { slug: existing.slug });
-  return { ok: true, message: "Program kerja berhasil dihapus." };
+  return {
+    ok: true,
+    message: "Program kerja berhasil dihapus.",
+    warning,
+  };
 }

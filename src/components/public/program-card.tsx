@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { ProgramStatus, Sector } from "@prisma/client";
 import { ArrowUpRight, CalendarDays } from "lucide-react";
 
@@ -15,6 +16,7 @@ export type ProgramCardData = {
   status: ProgramStatus;
   description: string;
   plannedDateLabel: string | null;
+  coverUrl: string | null;
 };
 
 type ProgramCardProps = {
@@ -34,6 +36,17 @@ export function ProgramCard({ program, className }: ProgramCardProps) {
       )}
     >
       <Card className="flex h-full flex-col shadow-sm transition-shadow duration-300 group-hover:shadow-md">
+        {program.coverUrl ? (
+          <div className="relative aspect-[16/9] overflow-hidden rounded-t-xl bg-bg-secondary">
+            <Image
+              src={program.coverUrl}
+              alt={`Foto sampul program ${program.name}`}
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          </div>
+        ) : null}
         <CardContent className="flex h-full flex-col gap-4 p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="outline" className="border-brand-copper/30 bg-brand-copper/10 text-[#8a5f40]">

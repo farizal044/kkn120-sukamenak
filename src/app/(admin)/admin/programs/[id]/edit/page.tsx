@@ -35,6 +35,8 @@ export default async function EditProgramPage({ params }: EditProgramPageProps) 
             : [""],
           status: program.status,
           plannedDate: toDateInputValue(program.plannedDate),
+          coverUrl: program.coverUrl ?? "",
+          coverCloudinaryId: program.coverCloudinaryId ?? "",
         }}
       />
     </FormShell>

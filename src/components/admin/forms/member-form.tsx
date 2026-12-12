@@ -31,7 +31,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { TEAM_MEMBER_ROLE_OPTIONS } from "@/lib/constants";
+import {
+  isDeprecatedTeamMemberRole,
+  TEAM_MEMBER_ROLE_OPTIONS,
+} from "@/lib/constants";
 import {
   memberSchema,
   type MemberFormValues,
@@ -154,6 +157,7 @@ export function MemberForm({ mode, memberId, defaultValues }: MemberFormProps) {
                     </Button>
                   ))}
                   {field.value &&
+                  !isDeprecatedTeamMemberRole(field.value) &&
                   !TEAM_MEMBER_ROLE_OPTIONS.some(
                     (role) => role === field.value,
                   ) ? (
@@ -171,8 +175,8 @@ export function MemberForm({ mode, memberId, defaultValues }: MemberFormProps) {
                 </div>
               </FormControl>
               <FormDescription>
-                Pilih peran anggota. Bendahara dan Sekretaris memiliki filter
-                masing-masing pada halaman publik.
+                Pilih peran anggota. Peran Sekretaris dan Bendahara dikelola
+                sebagai Steering committee.
               </FormDescription>
               <FormMessage />
             </FormItem>

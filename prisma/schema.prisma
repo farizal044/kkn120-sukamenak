@@ -11,13 +11,13 @@ datasource db {
 
 // --- AUTH & USERS ---
 model User {
-  id           String    @id @default(cuid())
+  id           String   @id @default(cuid())
   name         String?
-  email        String    @unique
+  email        String   @unique
   passwordHash String
-  role         Role      @default(ADMIN)
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  role         Role     @default(ADMIN)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
 
 enum Role {
@@ -27,21 +27,23 @@ enum Role {
 
 // --- KONTEN PUBLIK ---
 model Program {
-  id             String        @id @default(cuid())
-  slug           String        @unique
-  name           String
-  sector         Sector
-  description    String        @db.Text
-  objectives     String[]
-  targetAudience String[]
-  status         ProgramStatus @default(PLANNED)
-  plannedDate    DateTime?
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
+  id                String        @id @default(cuid())
+  slug              String        @unique
+  name              String
+  sector            Sector
+  description       String        @db.Text
+  objectives        String[]
+  targetAudience    String[]
+  status            ProgramStatus @default(PLANNED)
+  plannedDate       DateTime?
+  coverUrl          String?
+  coverCloudinaryId String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
 
-  activities     Activity[]
-  outcomes       Outcome[]
-  media          MediaItem[]
+  activities Activity[]
+  outcomes   Outcome[]
+  media      MediaItem[]
 }
 
 enum Sector {
@@ -57,18 +59,20 @@ enum ProgramStatus {
 }
 
 model Activity {
-  id          String   @id @default(cuid())
-  slug        String   @unique
-  title       String
-  date        DateTime
-  category    String
-  description String   @db.Text
-  location    String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id                String   @id @default(cuid())
+  slug              String   @unique
+  title             String
+  date              DateTime
+  category          String
+  description       String   @db.Text
+  location          String?
+  coverUrl          String?
+  coverCloudinaryId String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 
-  programs    Program[]
-  media       MediaItem[]
+  programs Program[]
+  media    MediaItem[]
 }
 
 model Outcome {
@@ -79,12 +83,12 @@ model Outcome {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  programs    Program[]
-  evidence    Evidence[]
+  programs Program[]
+  evidence Evidence[]
 }
 
 model Evidence {
-  id        String @id @default(cuid())
+  id        String  @id @default(cuid())
   label     String
   type      String // "image" | "document" | "link"
   url       String
@@ -95,7 +99,7 @@ model Evidence {
 model MediaItem {
   id               String           @id @default(cuid())
   title            String
-  type             String           // "image" | "video"
+  type             String // "image" | "video"
   secureUrl        String
   cloudinaryId     String?
   alt              String
@@ -103,8 +107,8 @@ model MediaItem {
   permissionStatus PermissionStatus @default(RESTRICTED)
   createdAt        DateTime         @default(now())
 
-  programs         Program[]
-  activities       Activity[]
+  programs   Program[]
+  activities Activity[]
 }
 
 enum PermissionStatus {

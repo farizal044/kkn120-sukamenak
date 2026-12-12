@@ -227,6 +227,7 @@ export default async function HomePage() {
                       plannedDateLabel: program.plannedDate
                         ? formatDate(program.plannedDate)
                         : null,
+                      coverUrl: program.coverUrl,
                     }}
                   />
                 </Reveal>

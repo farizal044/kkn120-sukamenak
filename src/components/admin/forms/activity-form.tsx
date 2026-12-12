@@ -9,6 +9,10 @@ import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import {
+  MediaUpload,
+  type UploadedMedia,
+} from "@/components/admin/media-upload";
 import { startNavigationFeedback } from "@/components/shared/navigation-feedback";
 import {
   Form,
@@ -44,6 +48,8 @@ const emptyValues: ActivityFormValues = {
   description: "",
   location: "",
   programIds: [],
+  coverUrl: "",
+  coverCloudinaryId: "",
 };
 
 export function ActivityForm({
@@ -54,6 +60,7 @@ export function ActivityForm({
 }: ActivityFormProps) {
   const router = useRouter();
   const [isSaving, setIsSaving] = useState(false);
+  const [isCoverUploading, setIsCoverUploading] = useState(false);
   const submitLock = useRef(false);
   const form = useForm<ActivityFormValues>({
     resolver: zodResolver(activitySchema),
@@ -81,7 +88,11 @@ export function ActivityForm({
         return;
       }
 
-      toast.success(result.message);
+      if (result.warning) {
+        toast.warning(result.warning);
+      } else {
+        toast.success(result.message);
+      }
       startNavigationFeedback();
       router.push("/admin/activities");
     } catch {
@@ -97,7 +108,7 @@ export function ActivityForm({
       <form
         onSubmit={form.handleSubmit(onSubmit)}
         className="space-y-6"
-        aria-busy={isSaving}
+        aria-busy={isSaving || isCoverUploading}
       >
         <FormField
           control={form.control}
@@ -176,6 +187,47 @@ export function ActivityForm({
 
         <FormField
           control={form.control}
+          name="coverUrl"
+          render={({ field }) => {
+            const coverId = form.watch("coverCloudinaryId");
+            const uploadedCover: UploadedMedia | null =
+              field.value && coverId
+                ? { secureUrl: field.value, cloudinaryId: coverId, type: "image" }
+                : null;
+
+            return (
+              <FormItem>
+                <FormLabel>Foto Sampul (opsional)</FormLabel>
+                <FormControl>
+                  <MediaUpload
+                    value={uploadedCover}
+                    onChange={(uploaded) => {
+                      field.onChange(uploaded?.secureUrl ?? "");
+                      form.setValue(
+                        "coverCloudinaryId",
+                        uploaded?.cloudinaryId ?? "",
+                        { shouldDirty: true, shouldValidate: true },
+                      );
+                    }}
+                    alt="Pratinjau foto sampul kegiatan"
+                    uploadEndpoint="/api/upload/content-cover?type=activity"
+                    imageOnly
+                    imageOnlyLabel="Pilih foto kegiatan"
+                    onUploadingChange={setIsCoverUploading}
+                    disabled={isSaving}
+                  />
+                </FormControl>
+                <FormDescription>
+                  Foto akan digunakan pada kartu dan latar halaman detail kegiatan.
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            );
+          }}
+        />
+
+        <FormField
+          control={form.control}
           name="programIds"
           render={({ field }) => (
             <FormItem>
@@ -198,10 +250,14 @@ export function ActivityForm({
           <Button type="button" variant="outline" asChild>
             <Link href="/admin/activities">Batal</Link>
           </Button>
-          <Button type="submit" disabled={isSaving}>
-            {isSaving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+          <Button type="submit" disabled={isSaving || isCoverUploading}>
+            {isSaving || isCoverUploading ? (
+              <Loader2 className="animate-spin" aria-hidden="true" />
+            ) : null}
             {isSaving
               ? "Menyimpan..."
+              : isCoverUploading
+                ? "Menunggu foto..."
               : mode === "create"
                 ? "Simpan Kegiatan"
                 : "Simpan Perubahan"}

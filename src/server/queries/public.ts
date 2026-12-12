@@ -20,6 +20,7 @@ const programCardSelect = {
   status: true,
   description: true,
   plannedDate: true,
+  coverUrl: true,
   updatedAt: true,
 } as const;
 
@@ -31,6 +32,7 @@ const activityListSelect = {
   category: true,
   description: true,
   location: true,
+  coverUrl: true,
   programs: {
     select: { name: true, slug: true },
   },
@@ -85,6 +87,7 @@ export const getProgramBySlug = cache((slug: string) => {
           category: true,
           description: true,
           location: true,
+          coverUrl: true,
         },
       },
       outcomes: {
@@ -131,6 +134,7 @@ export const getActivityBySlug = cache((slug: string) => {
       category: true,
       description: true,
       location: true,
+      coverUrl: true,
       programs: {
         select: { id: true, name: true, slug: true, sector: true },
       },
@@ -179,7 +183,11 @@ export function getLatestApprovedMedia(limit = 6) {
 export function getPublishedMembers() {
   return prisma.member
     .findMany({
-      where: { published: true, photoUrl: { not: null } },
+      where: {
+        published: true,
+        photoUrl: { not: null },
+        role: { notIn: ["Bendahara", "Sekretaris"] },
+      },
       orderBy: { createdAt: "asc" },
       select: {
         id: true,

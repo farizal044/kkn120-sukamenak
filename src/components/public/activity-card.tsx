@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, CalendarDays, MapPin } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -12,12 +13,30 @@ export type ActivityCardData = {
   category: string;
   description: string;
   location: string | null;
+  coverUrl: string | null;
   programs: { name: string; slug: string }[];
 };
 
 export function ActivityCard({ activity }: { activity: ActivityCardData }) {
   return (
     <Card className="h-full shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
+      {activity.coverUrl ? (
+        <Link
+          href={`/kegiatan/${activity.slug}`}
+          aria-label={`Lihat detail ${activity.title}`}
+          className="block overflow-hidden rounded-t-xl"
+        >
+          <div className="relative aspect-[16/9] bg-bg-secondary">
+            <Image
+              src={activity.coverUrl}
+              alt={`Foto sampul kegiatan ${activity.title}`}
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              className="object-cover transition-transform duration-500 hover:scale-105"
+            />
+          </div>
+        </Link>
+      ) : null}
       <CardContent className="flex h-full flex-col gap-4 p-5 sm:p-6">
         <div className="flex flex-wrap items-center gap-2">
           <Badge

@@ -39,9 +39,15 @@ export const TEAM_MEMBER_ROLE_OPTIONS = [
   "Konsumsi",
   "Pubdok",
   "Humas",
-  "Bendahara",
-  "Sekretaris",
 ] as const;
+
+export const DEPRECATED_TEAM_MEMBER_ROLES = ["Bendahara", "Sekretaris"] as const;
+
+export function isDeprecatedTeamMemberRole(role: string): boolean {
+  return DEPRECATED_TEAM_MEMBER_ROLES.some(
+    (deprecatedRole) => deprecatedRole === role,
+  );
+}
 
 export const TEAM_MEMBER_FILTERS = [
   { value: "ALL", label: "Semua" },
@@ -52,8 +58,6 @@ export const TEAM_MEMBER_FILTERS = [
   { value: "Konsumsi", label: "Konsumsi" },
   { value: "Pubdok", label: "Pubdok" },
   { value: "Humas", label: "Humas" },
-  { value: "Bendahara", label: "Bendahara" },
-  { value: "Sekretaris", label: "Sekretaris" },
 ] as const;
 
 export type TeamMemberFilter =

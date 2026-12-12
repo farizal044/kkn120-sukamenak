@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { coverImageFields, validateCoverImage } from "@/lib/validations/cover-image";
+
 export const programSchema = z.object({
   name: z
     .string()
@@ -31,6 +33,7 @@ export const programSchema = z.object({
     .refine((value) => !value || !Number.isNaN(Date.parse(value)), {
       message: "Tanggal rencana tidak valid",
     }),
-});
+  ...coverImageFields,
+}).superRefine(validateCoverImage);
 
 export type ProgramFormValues = z.infer<typeof programSchema>;

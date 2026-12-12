@@ -47,6 +47,7 @@ export default async function ProgramKerjaPage({
     status: program.status,
     description: program.description,
     plannedDateLabel: program.plannedDate ? formatDate(program.plannedDate) : null,
+    coverUrl: program.coverUrl,
   }));
 
   return (

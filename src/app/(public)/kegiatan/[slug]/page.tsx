@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, MapPin, Target } from "lucide-react";
 
 import { MediaGallery } from "@/components/public/media-gallery";
+import { ContentDetailHero } from "@/components/public/content-detail-hero";
 import { PageHero } from "@/components/public/page-hero";
 import { Reveal } from "@/components/motion/reveal";
 import { Badge } from "@/components/ui/badge";
@@ -40,34 +41,78 @@ export default async function ActivityDetailPage({
 
   return (
     <>
-      <PageHero eyebrow="Kegiatan" title={activity.title}>
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge
-            variant="outline"
-            className="border-brand-copper/30 bg-brand-copper/10 text-[#8a5f40]"
-          >
-            {activity.category}
-          </Badge>
-          <span className="inline-flex items-center gap-1.5 text-xs text-text-muted">
-            <CalendarDays className="size-3.5" aria-hidden="true" />
-            {formatLongDate(activity.date)}
-          </span>
-          {activity.location ? (
-            <span className="inline-flex items-center gap-1.5 text-xs text-text-muted">
-              <MapPin className="size-3.5" aria-hidden="true" />
-              {activity.location}
+      {activity.coverUrl ? (
+        <ContentDetailHero
+          eyebrow="Kegiatan"
+          title={activity.title}
+          coverUrl={activity.coverUrl}
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge
+              variant="outline"
+              className="border-white/30 bg-slate-950/35 text-white"
+            >
+              {activity.category}
+            </Badge>
+            <span className="inline-flex items-center gap-1.5 text-xs text-white/90">
+              <CalendarDays className="size-3.5" aria-hidden="true" />
+              {formatLongDate(activity.date)}
             </span>
-          ) : null}
-        </div>
-        <Button asChild variant="ghost" size="sm" className="-ml-2 mt-4">
-          <Link href="/kegiatan">
-            <ArrowLeft aria-hidden="true" />
-            Kembali ke daftar kegiatan
-          </Link>
-        </Button>
-      </PageHero>
+            {activity.location ? (
+              <span className="inline-flex items-center gap-1.5 text-xs text-white/90">
+                <MapPin className="size-3.5" aria-hidden="true" />
+                {activity.location}
+              </span>
+            ) : null}
+          </div>
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+            className="-ml-2 text-white hover:bg-white/15 hover:text-white"
+          >
+            <Link href="/kegiatan">
+              <ArrowLeft aria-hidden="true" />
+              Kembali ke daftar kegiatan
+            </Link>
+          </Button>
+        </ContentDetailHero>
+      ) : (
+        <PageHero eyebrow="Kegiatan" title={activity.title}>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge
+              variant="outline"
+              className="border-brand-copper/30 bg-brand-copper/10 text-[#8a5f40]"
+            >
+              {activity.category}
+            </Badge>
+            <span className="inline-flex items-center gap-1.5 text-xs text-text-muted">
+              <CalendarDays className="size-3.5" aria-hidden="true" />
+              {formatLongDate(activity.date)}
+            </span>
+            {activity.location ? (
+              <span className="inline-flex items-center gap-1.5 text-xs text-text-muted">
+                <MapPin className="size-3.5" aria-hidden="true" />
+                {activity.location}
+              </span>
+            ) : null}
+          </div>
+          <Button asChild variant="ghost" size="sm" className="-ml-2 mt-4">
+            <Link href="/kegiatan">
+              <ArrowLeft aria-hidden="true" />
+              Kembali ke daftar kegiatan
+            </Link>
+          </Button>
+        </PageHero>
+      )}
 
-      <div className="mx-auto w-full max-w-6xl space-y-14 px-4 py-14 sm:px-6 lg:px-8">
+      <div
+        className={`mx-auto w-full max-w-6xl space-y-14 px-4 pb-14 sm:px-6 lg:px-8 ${
+          activity.coverUrl
+            ? "relative z-10 -mt-20 rounded-t-3xl bg-background pt-10 shadow-[0_-24px_70px_rgba(15,23,42,0.12)] sm:-mt-24 sm:pt-12"
+            : "py-14"
+        }`}
+      >
         <div className="grid gap-10 lg:grid-cols-[1.4fr_0.6fr]">
           <Reveal>
             <article className="space-y-4">

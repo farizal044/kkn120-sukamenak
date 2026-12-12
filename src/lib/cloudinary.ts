@@ -4,12 +4,15 @@ import { randomUUID } from "node:crypto";
 import { v2 as cloudinary } from "cloudinary";
 
 import {
+  CONTENT_COVER_PUBLIC_ID_PREFIX,
+  isContentCoverCloudinaryId,
   isMemberPhotoCloudinaryId,
   MEMBER_PHOTO_PUBLIC_ID_PREFIX,
 } from "@/lib/media";
 
 const UPLOAD_FOLDER = "kkn-sukamenak-120";
 const MEMBER_PHOTO_FOLDER = `${UPLOAD_FOLDER}/team`;
+const CONTENT_COVER_FOLDER = `${UPLOAD_FOLDER}/covers`;
 
 type CloudinaryConfig = {
   cloudName: string;
@@ -38,6 +41,11 @@ export type UploadSignature = {
 };
 
 export type MemberPhotoUploadSignature = UploadSignature & {
+  publicId: string;
+  resourceType: "image";
+};
+
+export type ContentCoverUploadSignature = UploadSignature & {
   publicId: string;
   resourceType: "image";
 };
@@ -89,11 +97,51 @@ export function createMemberPhotoUploadSignature():
   };
 }
 
+export function createContentCoverUploadSignature(
+  contentType: "program" | "activity",
+): ContentCoverUploadSignature | null {
+  const config = getCloudinaryConfig();
+  if (!config) return null;
+
+  const timestamp = Math.round(Date.now() / 1000);
+  const folder = `${CONTENT_COVER_FOLDER}/${contentType}s`;
+  const publicId = `${CONTENT_COVER_PUBLIC_ID_PREFIX[contentType]}${randomUUID()}`;
+  const signature = cloudinary.utils.api_sign_request(
+    { timestamp, folder, public_id: publicId },
+    config.apiSecret,
+  );
+
+  return {
+    signature,
+    timestamp,
+    apiKey: config.apiKey,
+    cloudName: config.cloudName,
+    folder,
+    publicId,
+    resourceType: "image",
+  };
+}
+
 export async function deleteMemberPhotoAsset(publicId: string): Promise<void> {
   if (!isMemberPhotoCloudinaryId(publicId)) {
     throw new Error("ID foto anggota tidak valid.");
   }
 
+  await deleteCloudinaryImage(publicId, "Cloudinary gagal menghapus foto anggota.");
+}
+
+export async function deleteContentCoverAsset(publicId: string): Promise<void> {
+  if (!isContentCoverCloudinaryId(publicId)) {
+    throw new Error("ID foto sampul tidak valid.");
+  }
+
+  await deleteCloudinaryImage(publicId, "Cloudinary gagal menghapus foto sampul.");
+}
+
+async function deleteCloudinaryImage(
+  publicId: string,
+  failureMessage: string,
+): Promise<void> {
   const config = getCloudinaryConfig();
   if (!config) {
     throw new Error("Konfigurasi Cloudinary belum lengkap.");
@@ -111,6 +159,6 @@ export async function deleteMemberPhotoAsset(publicId: string): Promise<void> {
   });
 
   if (result.result !== "ok" && result.result !== "not found") {
-    throw new Error("Cloudinary gagal menghapus foto anggota.");
+    throw new Error(failureMessage);
   }
 }
