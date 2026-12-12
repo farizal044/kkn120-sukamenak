@@ -285,7 +285,7 @@ test("TC-P3-09 — Buat anggota tim tampil publik lalu edit perannya", async () 
   await page.goto(`${baseUrl}/admin/members/new`);
 
   await page.getByLabel("Nama Anggota").fill(data.member);
-  await page.getByLabel("Peran").fill("Anggota");
+  await page.getByRole("button", { name: "Bendahara", exact: true }).click();
   await chooseOption("Visibilitas", "Tampilkan di halaman publik");
   await page.getByRole("button", { name: "Simpan Anggota" }).click();
 
@@ -293,15 +293,16 @@ test("TC-P3-09 — Buat anggota tim tampil publik lalu edit perannya", async () 
   await page.waitForURL("**/admin/members");
   assert.equal(await rowText(data.member), 1);
   await page.locator("table").getByText("Ya", { exact: true }).waitFor();
+  await page.locator("table").getByText("Bendahara", { exact: true }).waitFor();
 
   await page.getByRole("link", { name: `Edit ${data.member}` }).click();
   await page.getByRole("heading", { name: "Edit Anggota Tim" }).waitFor();
-  await page.getByLabel("Peran").fill("Koordinator");
+  await page.getByRole("button", { name: "Sekretaris", exact: true }).click();
   await page.getByRole("button", { name: "Simpan Perubahan" }).click();
 
   await waitForToast("Anggota tim berhasil diperbarui.");
   await page.waitForURL("**/admin/members");
-  await page.locator("table").getByText("Koordinator", { exact: true }).waitFor();
+  await page.locator("table").getByText("Sekretaris", { exact: true }).waitFor();
 });
 
 test("TC-P3-10 — User baru role ADMIN terbatas, tidak dapat membuka menu Users", async () => {

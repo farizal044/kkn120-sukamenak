@@ -30,6 +30,45 @@ export const ROLE_LABELS: Record<Role, string> = {
   ADMIN: "Admin",
 };
 
+export const TEAM_MEMBER_ROLE_OPTIONS = [
+  "DPL",
+  "Pimpinan",
+  "Steering committee",
+  "Acara",
+  "Logistik",
+  "Konsumsi",
+  "Pubdok",
+  "Humas",
+  "Bendahara",
+  "Sekretaris",
+] as const;
+
+export const TEAM_MEMBER_FILTERS = [
+  { value: "ALL", label: "Semua" },
+  { value: "DPL", label: "DPL" },
+  { value: "Pimpinan", label: "Pimpinan" },
+  { value: "Steering committee", label: "Steering committee" },
+  { value: "Acara", label: "Acara" },
+  { value: "Logistik", label: "Logistik" },
+  { value: "Konsumsi", label: "Konsumsi" },
+  { value: "Pubdok", label: "Pubdok" },
+  { value: "Humas", label: "Humas" },
+] as const;
+
+export type TeamMemberFilter =
+  (typeof TEAM_MEMBER_FILTERS)[number]["value"];
+
+export function matchesTeamMemberFilter(
+  role: string,
+  filter: TeamMemberFilter,
+): boolean {
+  if (filter === "ALL") return true;
+  if (filter === "Pimpinan") {
+    return ["Pimpinan", "Bendahara", "Sekretaris"].includes(role);
+  }
+  return role === filter;
+}
+
 export const SECTOR_LABELS: Record<Sector, string> = {
   PENDIDIKAN_KESENIAN_OLAHRAGA: "Pendidikan, Kesenian & Olahraga",
   KESEHATAN: "Kesehatan",

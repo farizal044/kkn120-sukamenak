@@ -31,6 +31,7 @@ const APPROVED_ONE = `${PREFIX} Media Disetujui`;
 const APPROVED_TWO = `${PREFIX} Media Disetujui Dua`;
 const RESTRICTED = `${PREFIX} Media Dibatasi`;
 const MEMBER_PUBLIC = `${PREFIX} Anggota Publik`;
+const MEMBER_SECRETARY = `${PREFIX} Anggota Sekretaris`;
 const MEMBER_HIDDEN = `${PREFIX} Anggota Tersembunyi`;
 const OUTCOME_VERIFIED = `${PREFIX} Hasil Terverifikasi`;
 const OUTCOME_UNVERIFIED = `${PREFIX} Hasil Belum Verifikasi`;
@@ -164,7 +165,13 @@ before(async () => {
     data: [
       {
         name: MEMBER_PUBLIC,
-        role: "Koordinator",
+        role: "Bendahara",
+        photoUrl: "https://res.cloudinary.com/demo/image/upload/sample.jpg",
+        published: true,
+      },
+      {
+        name: MEMBER_SECRETARY,
+        role: "Sekretaris",
         photoUrl: "https://res.cloudinary.com/demo/image/upload/sample.jpg",
         published: true,
       },
@@ -327,8 +334,20 @@ test("TC-P4-07 — Tim hanya menampilkan member published", async () => {
   const html = await getHtml("/tim");
 
   await expectContains(html, MEMBER_PUBLIC, "tim");
-  await expectContains(html, "Koordinator", "tim");
+  await expectContains(html, MEMBER_SECRETARY, "tim");
+  await expectContains(html, "Bendahara", "tim");
+  await expectContains(html, "Sekretaris", "tim");
   await expectAbsent(html, MEMBER_HIDDEN, "tim");
+
+  await page.goto(`${baseUrl}/tim`);
+  await page.getByRole("button", { name: "DPL", exact: true }).click();
+  await page.waitForTimeout(150);
+  assert.equal(await page.getByText(MEMBER_PUBLIC, { exact: true }).count(), 0);
+  assert.equal(await page.getByText(MEMBER_SECRETARY, { exact: true }).count(), 0);
+
+  await page.getByRole("button", { name: "Pimpinan", exact: true }).click();
+  await page.getByText(MEMBER_PUBLIC, { exact: true }).waitFor();
+  await page.getByText(MEMBER_SECRETARY, { exact: true }).waitFor();
 });
 
 test("TC-P4-08 — Dokumentasi: media APPROVED + lightbox navigasi", async () => {

@@ -24,7 +24,7 @@ Prasyarat: `npm run build:test`, database terisi `SUPER_ADMIN`, `.env` berisi
 | TC-P4-04 | Detail program & privasi | GET detail program fixture; GET slug yang tidak ada | Tujuan, sasaran, kegiatan, hasil `verified` + bukti, dan media `APPROVED` tampil; hasil belum verifikasi dan media `RESTRICTED` tidak tampil; slug tidak valid menampilkan halaman "Halaman tidak ditemukan" tanpa konten program | ✅ |
 | TC-P4-05 | Kegiatan & timeline | GET `/kegiatan` dan `/timeline` | Kedua kegiatan fixture tampil; timeline dikelompokkan per bulan dan urut kronologis (Februari sebelum Maret) | ✅ |
 | TC-P4-06 | Hasil & dampak | GET `/hasil-dampak` | Hanya hasil `verified` + bukti pendukung yang tampil; hasil belum diverifikasi tidak tampil | ✅ |
-| TC-P4-07 | Tim | GET `/tim` | Anggota `published` tampil; anggota `published: false` tidak tampil | ✅ |
+| TC-P4-07 | Tim & filter kategori | GET `/tim`; klik DPL lalu Pimpinan | Anggota `published` tampil; anggota `published: false` tidak tampil; Bendahara dan Sekretaris masuk ke filter Pimpinan | ✅ |
 | TC-P4-08 | Dokumentasi & lightbox | GET `/dokumentasi`; buka media, klik "Media berikutnya" lalu "Media sebelumnya" | Hanya media `APPROVED` tampil; dialog lightbox terbuka; judul media berubah saat navigasi dan kembali ke media pertama | ✅ |
 | TC-P4-09 | Profil & kontak tanpa data dummy | GET `/profil-kkn`, `/profil-desa`, `/kontak` | Masing-masing menampilkan Empty State "Konten/Informasi belum tersedia", bukan teks karangan | ✅ |
 | TC-P4-10 | Atribut `alt` gambar | Pindai seluruh `<img>` pada beranda, dokumentasi, tim, dan detail program | Setiap `<img>` memiliki `alt` tidak kosong | ✅ |

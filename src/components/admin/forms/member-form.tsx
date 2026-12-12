@@ -26,7 +26,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { memberSchema, type MemberFormValues } from "@/lib/validations/member";
+import { TEAM_MEMBER_ROLE_OPTIONS } from "@/lib/constants";
+import {
+  memberSchema,
+  type MemberFormValues,
+} from "@/lib/validations/member";
 import { createMember, updateMember } from "@/server/actions/member";
 
 type MemberFormProps = {
@@ -99,12 +103,50 @@ export function MemberForm({ mode, memberId, defaultValues }: MemberFormProps) {
         <FormField
           control={form.control}
           name="role"
-          render={({ field }) => (
+          render={({ field, fieldState }) => (
             <FormItem>
-              <FormLabel>Peran</FormLabel>
+              <FormLabel id="member-role-label">Peran</FormLabel>
               <FormControl>
-                <Input placeholder="Contoh: Ketua Kelompok" {...field} />
+                <div
+                  role="group"
+                  aria-labelledby="member-role-label"
+                  className="flex flex-wrap gap-2"
+                >
+                  {TEAM_MEMBER_ROLE_OPTIONS.map((role) => (
+                    <Button
+                      key={role}
+                      type="button"
+                      size="sm"
+                      variant={field.value === role ? "default" : "outline"}
+                      aria-pressed={field.value === role}
+                      aria-invalid={fieldState.invalid}
+                      onClick={() => field.onChange(role)}
+                      className="min-h-11"
+                    >
+                      {role}
+                    </Button>
+                  ))}
+                  {field.value &&
+                  !TEAM_MEMBER_ROLE_OPTIONS.some(
+                    (role) => role === field.value,
+                  ) ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      aria-pressed="true"
+                      onClick={() => field.onChange(field.value)}
+                      className="min-h-11"
+                    >
+                      {field.value} (peran sebelumnya)
+                    </Button>
+                  ) : null}
+                </div>
               </FormControl>
+              <FormDescription>
+                Pilih peran anggota. Bendahara dan Sekretaris masuk ke filter
+                Pimpinan pada halaman publik.
+              </FormDescription>
               <FormMessage />
             </FormItem>
           )}
