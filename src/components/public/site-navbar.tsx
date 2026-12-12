@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Menu } from "lucide-react";
 
-import { MAIN_NAV, PROFILE_NAV, siteConfig } from "@/content/site";
+import { NAVBAR_NAV, siteConfig } from "@/content/site";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,12 +15,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
@@ -78,7 +72,7 @@ export function SiteNavbar() {
           className="hidden items-center gap-1 min-[1360px]:flex min-[1440px]:gap-2"
           aria-label="Navigasi utama"
         >
-          {MAIN_NAV.map((item) => (
+          {NAVBAR_NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -92,30 +86,6 @@ export function SiteNavbar() {
               {item.title}
             </Link>
           ))}
-
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                className={cn(
-                  "relative inline-flex items-center gap-1 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition-colors hover:text-brand-slate min-[1440px]:px-4 min-[1440px]:text-[15px]",
-                  pathname.startsWith("/profil")
-                    ? "text-[#1c353d] after:absolute after:-bottom-2 after:left-3 after:right-3 after:h-[3px] after:rounded-full after:bg-brand-copper after:content-[''] min-[1440px]:after:left-4 min-[1440px]:after:right-4"
-                    : "text-[#1c353d]/75",
-                )}
-              >
-                Profil
-                <ChevronDown className="size-4" aria-hidden="true" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-44">
-              {PROFILE_NAV.map((item) => (
-                <DropdownMenuItem key={item.href} asChild>
-                  <Link href={item.href}>{item.title}</Link>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
         </nav>
 
         <Dialog open={open} onOpenChange={setOpen}>
@@ -133,7 +103,7 @@ export function SiteNavbar() {
           <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-sm">
             <DialogTitle className="pr-8 font-heading">Menu Navigasi</DialogTitle>
             <nav className="grid gap-1" aria-label="Navigasi seluler">
-              {[MAIN_NAV[0], ...PROFILE_NAV, ...MAIN_NAV.slice(1)].map((item) => (
+              {NAVBAR_NAV.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}

@@ -36,5 +36,11 @@ export const PROFILE_NAV: PublicNavItem[] = PUBLIC_NAV.filter((item) =>
 );
 
 export const MAIN_NAV: PublicNavItem[] = PUBLIC_NAV.filter(
-  (item) => !item.href.startsWith("/profil"),
+  (item) =>
+    !item.href.startsWith("/profil") && item.href !== "/kontak",
 );
+
+export const NAVBAR_NAV: PublicNavItem[] = [
+  ...MAIN_NAV,
+  ...PROFILE_NAV.filter((item) => item.href === "/profil-desa"),
+];
