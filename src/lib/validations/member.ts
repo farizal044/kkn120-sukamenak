@@ -1,6 +1,9 @@
 import { z } from "zod";
 
-import { isCloudinaryUrl } from "@/lib/media";
+import {
+  isCloudinaryUrl,
+  isMemberPhotoCloudinaryId,
+} from "@/lib/media";
 
 export const memberSchema = z.object({
   role: z
@@ -8,15 +11,32 @@ export const memberSchema = z.object({
     .trim()
     .min(2, "Peran minimal 2 karakter")
     .max(100, "Peran maksimal 100 karakter"),
-  photoUrl: z
+  photoUrl: z.union([
+    z.literal(""),
+    z
+      .string()
+      .trim()
+      .url("Masukkan URL foto yang valid")
+      .refine(isCloudinaryUrl, {
+        message: "URL foto harus berasal dari Cloudinary.",
+      }),
+  ]),
+  photoCloudinaryId: z
     .string()
     .trim()
-    .min(1, "URL foto wajib diisi")
-    .url("Masukkan URL foto yang valid")
-    .refine(isCloudinaryUrl, {
-      message: "URL foto harus berasal dari Cloudinary.",
-    }),
+    .refine(
+      (id) => !id || isMemberPhotoCloudinaryId(id),
+      "ID foto Cloudinary tidak valid.",
+    ),
   published: z.boolean(),
+}).superRefine((data, context) => {
+  if (data.photoCloudinaryId && !data.photoUrl) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Foto harus memiliki URL Cloudinary.",
+      path: ["photoUrl"],
+    });
+  }
 });
 
 export type MemberFormValues = z.infer<typeof memberSchema>;

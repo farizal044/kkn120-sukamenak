@@ -59,4 +59,18 @@ The same workflow deploys to Vercel after CI passes:
 
 CI intentionally does not run `prisma migrate deploy`: migrations change the
 target database and should use the production `DIRECT_URL` in a separately
-controlled deployment step.
+controlled deployment step. Before deploying a schema change, run
+`npm run db:deploy` with the production database environment configured.
+
+## Google Search
+
+The public site exposes `robots.txt` and `sitemap.xml` at
+`https://kkn120-sukamenak.vercel.app`. Add the production domain to Google
+Search Console and submit `/sitemap.xml` to help Google discover public pages.
+Google decides when and whether pages are indexed; publishing a sitemap cannot
+guarantee search placement.
+
+The admin uploads team photos directly to Cloudinary with a short-lived signed
+upload. The resulting Cloudinary asset ID is saved with the member record, and
+replacing or deleting the member also cleans up the managed photo when
+Cloudinary is available.

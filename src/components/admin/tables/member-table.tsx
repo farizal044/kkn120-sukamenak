@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Pencil } from "lucide-react";
 
@@ -23,6 +24,23 @@ function memberLabel(member: MemberRow) {
 }
 
 const columns: ColumnDef<MemberRow>[] = [
+  {
+    id: "photo",
+    header: "Foto",
+    cell: ({ row }) =>
+      row.original.photoUrl ? (
+        <Image
+          src={row.original.photoUrl}
+          alt=""
+          width={48}
+          height={48}
+          sizes="48px"
+          className="size-12 rounded-full object-cover"
+        />
+      ) : (
+        <span className="text-xs text-text-muted">Belum ada</span>
+      ),
+  },
   {
     accessorKey: "name",
     header: "Identitas Foto",

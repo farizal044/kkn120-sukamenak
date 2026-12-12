@@ -8,6 +8,7 @@ import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = {
   title: "Masuk Admin",
+  robots: { index: false, follow: false },
 };
 
 export default async function LoginPage() {

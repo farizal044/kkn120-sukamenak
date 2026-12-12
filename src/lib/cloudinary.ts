@@ -1,8 +1,15 @@
 import "server-only";
 
+import { randomUUID } from "node:crypto";
 import { v2 as cloudinary } from "cloudinary";
 
+import {
+  isMemberPhotoCloudinaryId,
+  MEMBER_PHOTO_PUBLIC_ID_PREFIX,
+} from "@/lib/media";
+
 const UPLOAD_FOLDER = "kkn-sukamenak-120";
+const MEMBER_PHOTO_FOLDER = `${UPLOAD_FOLDER}/team`;
 
 type CloudinaryConfig = {
   cloudName: string;
@@ -30,6 +37,11 @@ export type UploadSignature = {
   folder: string;
 };
 
+export type MemberPhotoUploadSignature = UploadSignature & {
+  publicId: string;
+  resourceType: "image";
+};
+
 /**
  * Signature dibuat di server. `apiSecret` tidak pernah dikirim ke client.
  */
@@ -50,4 +62,55 @@ export function createUploadSignature(): UploadSignature | null {
     cloudName: config.cloudName,
     folder: UPLOAD_FOLDER,
   };
+}
+
+export function createMemberPhotoUploadSignature():
+  | MemberPhotoUploadSignature
+  | null {
+  const config = getCloudinaryConfig();
+  if (!config) return null;
+
+  const timestamp = Math.round(Date.now() / 1000);
+  const folder = MEMBER_PHOTO_FOLDER;
+  const publicId = `${MEMBER_PHOTO_PUBLIC_ID_PREFIX}${randomUUID()}`;
+  const signature = cloudinary.utils.api_sign_request(
+    { timestamp, folder, public_id: publicId },
+    config.apiSecret,
+  );
+
+  return {
+    signature,
+    timestamp,
+    apiKey: config.apiKey,
+    cloudName: config.cloudName,
+    folder,
+    publicId,
+    resourceType: "image",
+  };
+}
+
+export async function deleteMemberPhotoAsset(publicId: string): Promise<void> {
+  if (!isMemberPhotoCloudinaryId(publicId)) {
+    throw new Error("ID foto anggota tidak valid.");
+  }
+
+  const config = getCloudinaryConfig();
+  if (!config) {
+    throw new Error("Konfigurasi Cloudinary belum lengkap.");
+  }
+
+  cloudinary.config({
+    cloud_name: config.cloudName,
+    api_key: config.apiKey,
+    api_secret: config.apiSecret,
+  });
+
+  const result = await cloudinary.uploader.destroy(publicId, {
+    resource_type: "image",
+    invalidate: true,
+  });
+
+  if (result.result !== "ok" && result.result !== "not found") {
+    throw new Error("Cloudinary gagal menghapus foto anggota.");
+  }
 }

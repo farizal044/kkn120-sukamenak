@@ -42,7 +42,11 @@ export function DeleteButton({
     try {
       const result = await action(id);
       if (result.ok) {
-        toast.success(result.message);
+        if (result.warning) {
+          toast.warning(result.warning);
+        } else {
+          toast.success(result.message);
+        }
         setOpen(false);
         router.refresh();
       } else {

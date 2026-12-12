@@ -6,6 +6,7 @@
 export const siteConfig = {
   name: "KKN Sukamenak 120",
   shortName: "KKN 120",
+  url: "https://kkn120-sukamenak.vercel.app",
   university: "Universitas Siliwangi",
   village: "Desa Sukamenak",
   description:

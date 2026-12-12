@@ -27,6 +27,7 @@ export default async function EditMemberPage({ params }: EditMemberPageProps) {
         defaultValues={{
           role: member.role,
           photoUrl: member.photoUrl ?? "",
+          photoCloudinaryId: member.photoCloudinaryId ?? "",
           published: member.published,
         }}
       />

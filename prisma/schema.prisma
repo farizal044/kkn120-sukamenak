@@ -113,10 +113,11 @@ enum PermissionStatus {
 }
 
 model Member {
-  id             String   @id @default(cuid())
-  name           String?
-  role           String
-  photoUrl       String?
-  published      Boolean  @default(false)
-  createdAt      DateTime @default(now())
+  id                String   @id @default(cuid())
+  name              String?
+  role              String
+  photoUrl          String?
+  photoCloudinaryId String?
+  published         Boolean  @default(false)
+  createdAt         DateTime @default(now())
 }

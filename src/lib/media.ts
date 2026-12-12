@@ -6,3 +6,12 @@
 export function isCloudinaryUrl(url: string | null | undefined): url is string {
   return Boolean(url && /^https:\/\/res\.cloudinary\.com\//.test(url));
 }
+
+export const MEMBER_PHOTO_PUBLIC_ID_PREFIX = "kkn120-team-";
+
+const MEMBER_PHOTO_PUBLIC_ID_PATTERN =
+  /^(?:kkn-sukamenak-120\/team\/)?kkn120-team-[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i;
+
+export function isMemberPhotoCloudinaryId(value: string): boolean {
+  return MEMBER_PHOTO_PUBLIC_ID_PATTERN.test(value);
+}

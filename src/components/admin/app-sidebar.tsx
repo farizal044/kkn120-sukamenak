@@ -1,8 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { signOut } from "next-auth/react";
 import type { Role } from "@prisma/client";
+import { Loader2, LogOut } from "lucide-react";
+import { toast } from "sonner";
 
 import {
   Sidebar,
@@ -29,9 +33,22 @@ type AppSidebarProps = {
 
 export function AppSidebar({ user }: AppSidebarProps) {
   const pathname = usePathname();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const items = ADMIN_NAV.filter(
     (item) => !item.superAdminOnly || user.role === "SUPER_ADMIN",
   );
+
+  async function handleLogout() {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+
+    try {
+      await signOut({ callbackUrl: "/login" });
+    } catch {
+      setIsLoggingOut(false);
+      toast.error("Gagal keluar. Silakan coba lagi.");
+    }
+  }
 
   return (
     <Sidebar collapsible="icon">
@@ -91,6 +108,25 @@ export function AppSidebar({ user }: AppSidebarProps) {
           </p>
           <p className="truncate">{ROLE_LABELS[user.role]}</p>
         </div>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              type="button"
+              onClick={() => void handleLogout()}
+              disabled={isLoggingOut}
+              tooltip={isLoggingOut ? "Sedang keluar" : "Keluar"}
+              aria-label={isLoggingOut ? "Sedang keluar" : "Keluar"}
+              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+            >
+              {isLoggingOut ? (
+                <Loader2 className="animate-spin" aria-hidden="true" />
+              ) : (
+                <LogOut aria-hidden="true" />
+              )}
+              <span>{isLoggingOut ? "Keluar..." : "Keluar"}</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

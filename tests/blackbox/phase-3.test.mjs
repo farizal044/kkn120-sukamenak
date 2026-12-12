@@ -153,6 +153,13 @@ test("TC-P3-02 — Upload API hanya untuk admin dan menangani Cloudinary belum d
   const anonymous = await request(baseUrl, "/api/upload", { method: "POST" });
   assert.equal(anonymous.status, 401);
 
+  const anonymousMemberPhoto = await request(
+    baseUrl,
+    "/api/upload/member-photo",
+    { method: "POST" },
+  );
+  assert.equal(anonymousMemberPhoto.status, 401);
+
   const login = await signInWithCredentials(baseUrl, {
     email: env.ADMIN_EMAIL,
     password: env.ADMIN_PASSWORD,
@@ -170,9 +177,48 @@ test("TC-P3-02 — Upload API hanya untuk admin dan menangani Cloudinary belum d
     assert.equal(response.status, 503);
     assert.match(body.error, /Upload dinonaktifkan/);
   }
+
+  const memberPhotoResponse = await request(
+    baseUrl,
+    "/api/upload/member-photo",
+    { method: "POST", jar: login.jar },
+  );
+  const memberPhotoBody = await memberPhotoResponse.json();
+  if (cloudinaryConfigured) {
+    assert.equal(memberPhotoResponse.status, 200);
+    assert.equal(memberPhotoBody.resourceType, "image");
+    assert.match(memberPhotoBody.publicId, /^kkn120-team-/);
+  } else {
+    assert.equal(memberPhotoResponse.status, 503);
+  }
+});
+
+test("TC-P3-SEO-01 — Robots, sitemap, dan icon website tersedia", async () => {
+  const [robotsResponse, sitemapResponse, homeResponse] = await Promise.all([
+    request(baseUrl, "/robots.txt"),
+    request(baseUrl, "/sitemap.xml"),
+    request(baseUrl, "/"),
+  ]);
+  assert.equal(robotsResponse.status, 200);
+  assert.equal(sitemapResponse.status, 200);
+  assert.equal(homeResponse.status, 200);
+
+  const [robots, sitemap, home] = await Promise.all([
+    robotsResponse.text(),
+    sitemapResponse.text(),
+    homeResponse.text(),
+  ]);
+  assert.match(robots, /Sitemap: https:\/\/kkn120-sukamenak\.vercel\.app\/sitemap\.xml/);
+  assert.match(robots, /Disallow: \/admin/);
+  assert.match(sitemap, /https:\/\/kkn120-sukamenak\.vercel\.app\/tim/);
+  assert.doesNotMatch(sitemap, /\/admin/);
+  assert.match(home, /images\/logo-bulat\.png/);
 });
 
 test("TC-P3-03 — Lima halaman daftar admin tampil setelah login", async () => {
+  await page.goto(`${baseUrl}/admin`);
+  await page.getByRole("button", { name: "Keluar" }).waitFor();
+
   const pages = [
     ["/admin/programs", "Tambah Program"],
     ["/admin/activities", "Tambah Kegiatan"],
@@ -288,6 +334,7 @@ test("TC-P3-09 — Buat anggota tim tampil publik lalu edit perannya", async () 
   await page.goto(`${baseUrl}/admin/members/new`);
 
   assert.equal(await page.getByLabel("Nama Anggota").count(), 0);
+  await page.getByRole("button", { name: /Pilih foto anggota/ }).waitFor();
   await page.getByLabel("URL Foto").fill(data.memberPhotoUrl);
   await page.getByRole("button", { name: "Bendahara", exact: true }).click();
   await chooseOption("Visibilitas", "Tampilkan di halaman publik");
@@ -343,10 +390,14 @@ test("TC-P3-10 — User baru role ADMIN terbatas, tidak dapat membuka menu Users
     await adminPage.waitForURL("**/admin");
 
     assert.equal(await adminPage.getByRole("link", { name: "Users" }).count(), 0);
+    await adminPage.getByRole("button", { name: "Keluar" }).waitFor();
 
     await adminPage.goto(`${baseUrl}/admin/users`);
     await adminPage.waitForURL("**/admin");
     assert.ok(!adminPage.url().endsWith("/admin/users"));
+
+    await adminPage.getByRole("button", { name: "Keluar" }).click();
+    await adminPage.waitForURL("**/login");
   } finally {
     await adminContext.close();
   }

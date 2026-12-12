@@ -9,6 +9,10 @@ import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import {
+  MediaUpload,
+  type UploadedMedia,
+} from "@/components/admin/media-upload";
 import { startNavigationFeedback } from "@/components/shared/navigation-feedback";
 import {
   Form,
@@ -43,6 +47,7 @@ type MemberFormProps = {
 const emptyValues: MemberFormValues = {
   role: "",
   photoUrl: "",
+  photoCloudinaryId: "",
   published: false,
 };
 
@@ -76,7 +81,11 @@ export function MemberForm({ mode, memberId, defaultValues }: MemberFormProps) {
         return;
       }
 
-      toast.success(result.message);
+      if (result.warning) {
+        toast.warning(result.warning);
+      } else {
+        toast.success(result.message);
+      }
       startNavigationFeedback();
       router.push("/admin/members");
     } catch {
@@ -149,19 +158,61 @@ export function MemberForm({ mode, memberId, defaultValues }: MemberFormProps) {
         <FormField
           control={form.control}
           name="photoUrl"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>URL Foto</FormLabel>
-              <FormControl>
-                <Input placeholder="https://res.cloudinary.com/..." {...field} />
-              </FormControl>
-              <FormDescription>
-                Gunakan URL Cloudinary. Pastikan nama dan peran sudah tercetak
-                pada foto; gambar akan ditampilkan utuh tanpa dipotong.
-              </FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
+          render={({ field }) => {
+            const photoCloudinaryId = form.watch("photoCloudinaryId");
+            const uploaded: UploadedMedia | null = field.value
+              ? {
+                  secureUrl: field.value,
+                  cloudinaryId: photoCloudinaryId,
+                  type: "image",
+                }
+              : null;
+
+            return (
+              <FormItem>
+                <FormLabel>Foto Anggota</FormLabel>
+                <MediaUpload
+                  value={uploaded}
+                  onChange={(next) => {
+                    field.onChange(next?.secureUrl ?? "");
+                    form.setValue(
+                      "photoCloudinaryId",
+                      next?.cloudinaryId ?? "",
+                      { shouldDirty: true, shouldValidate: true },
+                    );
+                  }}
+                  alt="Foto anggota tim"
+                  imageOnly
+                  uploadEndpoint="/api/upload/member-photo"
+                  disabled={isSaving}
+                />
+                <FormDescription>
+                  Unggah gambar maksimal 10MB. ID aset Cloudinary tersimpan
+                  otomatis; URL lama tetap dapat ditempel di bawah.
+                </FormDescription>
+                <label
+                  htmlFor="member-photo-url"
+                  className="text-sm font-medium leading-none"
+                >
+                  URL Foto (opsional)
+                </label>
+                <FormControl>
+                  <Input
+                    id="member-photo-url"
+                    placeholder="https://res.cloudinary.com/..."
+                    {...field}
+                    onChange={(event) => {
+                      field.onChange(event);
+                      form.setValue("photoCloudinaryId", "", {
+                        shouldDirty: true,
+                      });
+                    }}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            );
+          }}
         />
 
         <FormField
