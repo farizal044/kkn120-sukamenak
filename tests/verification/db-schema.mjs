@@ -14,6 +14,12 @@ const EXPECTED_TABLES = [
 ];
 
 const EXPECTED_ENUMS = ["Role", "Sector", "ProgramStatus", "PermissionStatus"];
+const EXPECTED_COLUMNS = [
+  ["Program", "coverUrl"],
+  ["Program", "coverCloudinaryId"],
+  ["Activity", "coverUrl"],
+  ["Activity", "coverCloudinaryId"],
+];
 
 try {
   const tables = await prisma.$queryRaw`
@@ -34,10 +40,20 @@ try {
   const enumNames = enums.map((row) => row.name);
   assert.deepEqual(EXPECTED_ENUMS.filter((name) => enumNames.includes(name)), EXPECTED_ENUMS);
 
+  const columns = await prisma.$queryRaw`
+    SELECT table_name, column_name FROM information_schema.columns
+    WHERE table_schema = 'public'
+  `;
+  const columnNames = columns.map((row) => `${row.table_name}.${row.column_name}`);
+  assert.deepEqual(
+    EXPECTED_COLUMNS.filter(([table, column]) => columnNames.includes(`${table}.${column}`)),
+    EXPECTED_COLUMNS,
+  );
+
   const adminCount = await prisma.user.count({ where: { role: "SUPER_ADMIN" } });
   assert.ok(adminCount >= 1, "Seed SUPER_ADMIN belum dijalankan");
 
-  console.log("OK — 7 tabel, 4 enum, dan SUPER_ADMIN terverifikasi di Supabase.");
+  console.log("OK — 7 tabel, 4 enum, kolom cover, dan SUPER_ADMIN terverifikasi di Supabase.");
 } catch (error) {
   console.error("FAIL — verifikasi schema database:", error);
   process.exitCode = 1;
