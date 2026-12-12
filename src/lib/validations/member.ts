@@ -6,6 +6,10 @@ import {
 } from "@/lib/media";
 
 export const memberSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .max(100, "Nama anggota maksimal 100 karakter"),
   role: z
     .string()
     .trim()

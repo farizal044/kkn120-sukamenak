@@ -65,13 +65,46 @@ export default function ProfilDesaPage() {
           />
         ) : null}
 
-        <div className="rounded-xl border border-brand-copper/30 bg-brand-copper/10 p-5 text-sm text-[#8a5f40]">
-          <p className="inline-flex items-start gap-2">
-            <BookOpen className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            Seluruh informasi pada halaman ini bersumber dari data resmi yang
-            dikelola pengurus KKN.
-          </p>
-        </div>
+        <section
+          aria-labelledby="village-sources-title"
+          className="rounded-xl border border-brand-copper/30 bg-brand-copper/10 p-5"
+        >
+          <div className="flex items-start gap-3">
+            <BookOpen
+              className="mt-1 size-5 shrink-0 text-brand-copper"
+              aria-hidden="true"
+            />
+            <div className="space-y-3">
+              <h2
+                id="village-sources-title"
+                className="font-heading text-xl text-text-main"
+              >
+                Sumber dan catatan data
+              </h2>
+              <p className="text-sm leading-relaxed text-text-muted">
+                Informasi ini dirangkum dari tulisan blog Desa Sukamenak yang
+                diterbitkan pada Maret 2013. Data wilayah dan potensi tersebut
+                bersifat historis dan belum diverifikasi sebagai kondisi
+                terbaru; konfirmasikan kepada pemerintah desa untuk angka
+                terkini.
+              </p>
+              <ul className="space-y-2 text-sm">
+                {villageProfile.sources.map((source) => (
+                  <li key={source.url}>
+                    <a
+                      href={source.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-11 inline-flex items-center gap-1 font-medium text-brand-copper underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-copper focus-visible:ring-offset-2"
+                    >
+                      {source.title} ({source.publishedAt})
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
       </div>
     </>
   );

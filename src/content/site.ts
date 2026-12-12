@@ -1,7 +1,5 @@
 /**
- * Identitas situs. Hanya berisi fakta dari PRD/brief — bukan konten karangan.
- * Ringkasan desa dibiarkan kosong sampai teks resmi tersedia; halaman akan
- * menampilkan Empty State.
+ * Identitas situs dan metadata publik.
  */
 export const siteConfig = {
   name: "KKN Sukamenak 120",
@@ -11,7 +9,6 @@ export const siteConfig = {
   village: "Desa Sukamenak",
   description:
     "Website profil dan portofolio KKN Sukamenak 120 Universitas Siliwangi: program kerja, kegiatan, hasil, dan dokumentasi.",
-  villageSummary: null as string | null,
 };
 
 export type PublicNavItem = {

@@ -262,7 +262,8 @@ test("TC-P4-02 — Beranda: hero, 3 sektor, program terbaru, media APPROVED saja
   await expectContains(html, "Pendidikan, Kesenian &amp; Olahraga", "beranda");
   await expectContains(html, "Kesehatan", "beranda");
   await expectContains(html, "Ekonomi &amp; UMKM", "beranda");
-  await expectContains(html, "Ringkasan desa belum tersedia", "beranda");
+  await expectContains(html, "Catatan blog Desa Sukamenak dari 2013", "beranda");
+  await expectContains(html, "Baca profil desa", "beranda");
   await expectContains(html, PROGRAM_NAME, "beranda");
   await expectContains(html, APPROVED_ONE, "beranda");
   await expectAbsent(html, RESTRICTED, "beranda");
@@ -356,6 +357,15 @@ test("TC-P4-07 — Tim hanya menampilkan member published", async () => {
   await expectAbsent(html, MEMBER_HIDDEN, "tim");
 
   await page.goto(`${baseUrl}/tim`);
+  assert.equal(
+    await page.getByRole("button", { name: "Pimpinan", exact: true }).count(),
+    0,
+    "Filter Pimpinan telah dihapus",
+  );
+  await page
+    .getByRole("button", { name: "Steering committee", exact: true })
+    .waitFor();
+
   await page.getByRole("button", { name: "DPL", exact: true }).click();
   await page.waitForTimeout(150);
   assert.equal(
@@ -375,12 +385,22 @@ test("TC-P4-07 — Tim hanya menampilkan member published", async () => {
     0,
   );
 
-  await page.getByRole("button", { name: "Pimpinan", exact: true }).click();
+  await page.getByRole("button", { name: "Bendahara", exact: true }).click();
   await page
     .getByRole("img", {
       name: "Foto anggota tim KKN Sukamenak 120, kategori Bendahara",
     })
     .waitFor();
+  assert.equal(
+    await page
+      .getByRole("img", {
+        name: "Foto anggota tim KKN Sukamenak 120, kategori Sekretaris",
+      })
+      .count(),
+    0,
+  );
+
+  await page.getByRole("button", { name: "Sekretaris", exact: true }).click();
   await page
     .getByRole("img", {
       name: "Foto anggota tim KKN Sukamenak 120, kategori Sekretaris",
@@ -412,12 +432,16 @@ test("TC-P4-08 — Dokumentasi: media APPROVED + lightbox navigasi", async () =>
   assert.equal(await heading.innerText(), firstTitle);
 });
 
-test("TC-P4-09 — Profil & kontak menampilkan Empty State tanpa data dummy", async () => {
+test("TC-P4-09 — Profil desa menampilkan data bersumber; profil KKN & kontak Empty State", async () => {
   const kkn = await getHtml("/profil-kkn");
   await expectContains(kkn, "Konten profil KKN belum tersedia", "profil KKN");
 
   const desa = await getHtml("/profil-desa");
-  await expectContains(desa, "Konten profil desa belum tersedia", "profil desa");
+  await expectContains(desa, "188,675 ha", "profil desa");
+  await expectContains(desa, "4 dusun, 13 RW, 27 RT", "profil desa");
+  await expectContains(desa, "Potensi Desa Sukamenak", "profil desa");
+  await expectContains(desa, "diterbitkan pada Maret 2013", "profil desa");
+  await expectAbsent(desa, "Konten profil desa belum tersedia", "profil desa");
 
   const kontak = await getHtml("/kontak");
   await expectContains(kontak, "Informasi kontak belum tersedia", "kontak");

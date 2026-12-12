@@ -45,6 +45,7 @@ type MemberFormProps = {
 };
 
 const emptyValues: MemberFormValues = {
+  name: "",
   role: "",
   photoUrl: "",
   photoCloudinaryId: "",
@@ -105,6 +106,29 @@ export function MemberForm({ mode, memberId, defaultValues }: MemberFormProps) {
       >
         <FormField
           control={form.control}
+          name="name"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Nama Anggota (opsional)</FormLabel>
+              <FormControl>
+                <Input
+                  placeholder="Contoh: Ahmad"
+                  autoComplete="off"
+                  maxLength={100}
+                  {...field}
+                />
+              </FormControl>
+              <FormDescription>
+                Hanya untuk memudahkan pengelolaan di admin; nama tidak
+                ditampilkan pada halaman publik.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
           name="role"
           render={({ field, fieldState }) => (
             <FormItem>
@@ -147,8 +171,8 @@ export function MemberForm({ mode, memberId, defaultValues }: MemberFormProps) {
                 </div>
               </FormControl>
               <FormDescription>
-                Pilih peran anggota. Bendahara dan Sekretaris masuk ke filter
-                Pimpinan pada halaman publik.
+                Pilih peran anggota. Bendahara dan Sekretaris memiliki filter
+                masing-masing pada halaman publik.
               </FormDescription>
               <FormMessage />
             </FormItem>

@@ -24,6 +24,7 @@ export async function createMember(
 
   await prisma.member.create({
     data: {
+      name: data.name || null,
       role: data.role,
       photoUrl: data.photoUrl || null,
       photoCloudinaryId: data.photoCloudinaryId || null,
@@ -59,6 +60,7 @@ export async function updateMember(
   await prisma.member.update({
     where: { id },
     data: {
+      name: data.name || null,
       role: data.role,
       photoUrl: data.photoUrl || null,
       photoCloudinaryId: data.photoCloudinaryId || null,

@@ -46,13 +46,14 @@ export const TEAM_MEMBER_ROLE_OPTIONS = [
 export const TEAM_MEMBER_FILTERS = [
   { value: "ALL", label: "Semua" },
   { value: "DPL", label: "DPL" },
-  { value: "Pimpinan", label: "Pimpinan" },
   { value: "Steering committee", label: "Steering committee" },
   { value: "Acara", label: "Acara" },
   { value: "Logistik", label: "Logistik" },
   { value: "Konsumsi", label: "Konsumsi" },
   { value: "Pubdok", label: "Pubdok" },
   { value: "Humas", label: "Humas" },
+  { value: "Bendahara", label: "Bendahara" },
+  { value: "Sekretaris", label: "Sekretaris" },
 ] as const;
 
 export type TeamMemberFilter =
@@ -63,9 +64,6 @@ export function matchesTeamMemberFilter(
   filter: TeamMemberFilter,
 ): boolean {
   if (filter === "ALL") return true;
-  if (filter === "Pimpinan") {
-    return ["Pimpinan", "Bendahara", "Sekretaris"].includes(role);
-  }
   return role === filter;
 }
 

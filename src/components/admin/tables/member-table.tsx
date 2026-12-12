@@ -101,7 +101,7 @@ export function MemberTable({ data }: { data: MemberRow[] }) {
     <DataTable
       columns={columns}
       data={data}
-      searchPlaceholder="Cari identitas foto atau peran..."
+      searchPlaceholder="Cari nama, identitas foto, atau peran..."
       emptyMessage="Belum ada anggota tim. Tambahkan anggota pertama."
     />
   );

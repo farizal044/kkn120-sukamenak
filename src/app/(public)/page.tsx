@@ -7,16 +7,16 @@ import {
   GraduationCap,
   HeartPulse,
   Images,
-  MapPin,
   Store,
 } from "lucide-react";
 
 import { Reveal } from "@/components/motion/reveal";
 import { MediaGallery } from "@/components/public/media-gallery";
 import { ProgramCard } from "@/components/public/program-card";
-import { SectionHeading } from "@/components/shared/section-heading";
 import { EmptyState } from "@/components/shared/empty-state";
+import { SectionHeading } from "@/components/shared/section-heading";
 import { Button } from "@/components/ui/button";
+import { villageProfile } from "@/content/profile";
 import { siteConfig } from "@/content/site";
 import { SECTOR_LABELS } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
@@ -131,17 +131,16 @@ export default async function HomePage() {
           />
         </Reveal>
         <Reveal delay={0.05} className="mt-8">
-          {siteConfig.villageSummary ? (
-            <div className="rounded-xl border bg-bg-secondary p-6 text-sm leading-relaxed text-text-muted sm:p-8 sm:text-base">
-              {siteConfig.villageSummary}
-            </div>
-          ) : (
-            <EmptyState
-              icon={MapPin}
-              title="Ringkasan desa belum tersedia"
-              description="Teks profil desa akan tampil setelah pengurus melengkapinya."
-            />
-          )}
+          <div className="rounded-xl border bg-bg-secondary p-6 text-sm leading-relaxed text-text-muted sm:p-8 sm:text-base">
+            <p>{villageProfile.summary}</p>
+            <Link
+              href="/profil-desa"
+              className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-brand-copper underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-copper focus-visible:ring-offset-2"
+            >
+              Baca profil desa
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
         </Reveal>
       </section>
 
