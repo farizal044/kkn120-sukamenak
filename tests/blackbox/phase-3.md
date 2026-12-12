@@ -21,7 +21,7 @@ dibersihkan otomatis di hook `after`.
 | TC-P3-06 | Search & update program | Cari nama, kosongkan, klik edit, ubah nama | Filter "1 data cocok"; toast update; nama & slug lama hilang dari tabel | ✅ |
 | TC-P3-07 | Create kegiatan + relasi program | Isi judul, tanggal, kategori, lokasi, deskripsi, pilih program | Toast sukses, baris kegiatan + lokasi tampil | ✅ |
 | TC-P3-08 | Update kegiatan | Edit judul, kategori, lokasi | Toast update; judul, kategori, dan lokasi baru tampil | ✅ |
-| TC-P3-09 | Create/update anggota tim | Tambah anggota `published` dengan memilih peran Bendahara, lalu ubah menjadi Sekretaris | Toast sukses; badge "Ya" tampil; peran baru tersimpan dari tombol pilihan | ✅ |
+| TC-P3-09 | Create/update anggota tim | Tambah URL foto, pilih Bendahara dan visibilitas tampil, lalu ubah peran menjadi Sekretaris | Toast sukses; form tidak meminta nama; identitas tabel dan peran tersimpan | ✅ |
 | TC-P3-10 | Role ADMIN terbatas | Buat user ADMIN, login di context terpisah | Menu Users tidak tampil; akses `/admin/users` dialihkan ke `/admin` | ✅ |
 | TC-P3-11 | Proteksi hapus akun sendiri | Super Admin konfirmasi hapus akun seed | Toast "Tidak dapat menghapus akun sendiri."; akun tetap ada | ✅ |
 | TC-P3-12 | Update & delete media | Fixture media `APPROVED`, edit judul, hapus via dialog | Toast update/hapus; row hilang dari tabel dan database | ✅ |

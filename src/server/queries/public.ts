@@ -1,5 +1,7 @@
 import "server-only";
 
+import { cache } from "react";
+
 import { prisma } from "@/lib/prisma";
 
 /**
@@ -66,7 +68,7 @@ export function getProgramSectorCounts() {
   });
 }
 
-export function getProgramBySlug(slug: string) {
+export const getProgramBySlug = cache((slug: string) => {
   return prisma.program.findUnique({
     where: { slug },
     select: {
@@ -109,7 +111,7 @@ export function getProgramBySlug(slug: string) {
       },
     },
   });
-}
+});
 
 export function getActivities(order: "asc" | "desc" = "desc") {
   return prisma.activity.findMany({
@@ -117,6 +119,29 @@ export function getActivities(order: "asc" | "desc" = "desc") {
     select: activityListSelect,
   });
 }
+
+export const getActivityBySlug = cache((slug: string) => {
+  return prisma.activity.findUnique({
+    where: { slug },
+    select: {
+      id: true,
+      slug: true,
+      title: true,
+      date: true,
+      category: true,
+      description: true,
+      location: true,
+      programs: {
+        select: { id: true, name: true, slug: true, sector: true },
+      },
+      media: {
+        where: { permissionStatus: "APPROVED" },
+        orderBy: { createdAt: "desc" },
+        select: mediaSelect,
+      },
+    },
+  });
+});
 
 export function getVerifiedOutcomes() {
   return prisma.outcome.findMany({
@@ -152,14 +177,21 @@ export function getLatestApprovedMedia(limit = 6) {
 }
 
 export function getPublishedMembers() {
-  return prisma.member.findMany({
-    where: { published: true },
-    orderBy: { name: "asc" },
-    select: {
-      id: true,
-      name: true,
-      role: true,
-      photoUrl: true,
-    },
-  });
+  return prisma.member
+    .findMany({
+      where: { published: true, photoUrl: { not: null } },
+      orderBy: { createdAt: "asc" },
+      select: {
+        id: true,
+        role: true,
+        photoUrl: true,
+      },
+    })
+    .then((members) =>
+      members.flatMap((member) =>
+        member.photoUrl
+          ? [{ id: member.id, role: member.role, photoUrl: member.photoUrl }]
+          : [],
+      ),
+    );
 }

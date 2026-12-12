@@ -1,50 +1,25 @@
 import Image from "next/image";
 
-import { Card, CardContent } from "@/components/ui/card";
-import { isCloudinaryUrl } from "@/lib/media";
+import { Card } from "@/components/ui/card";
 
 export type MemberCardData = {
   id: string;
-  name: string;
   role: string;
-  photoUrl: string | null;
+  photoUrl: string;
 };
-
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
-    .join("");
-}
 
 export function MemberCard({ member }: { member: MemberCardData }) {
   return (
-    <Card className="h-full overflow-hidden shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
-      <div className="relative aspect-[4/3] w-full bg-bg-secondary">
-        {isCloudinaryUrl(member.photoUrl) ? (
-          <Image
-            src={member.photoUrl}
-            alt={`Foto ${member.name} — ${member.role}`}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover"
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center">
-            <span className="flex size-20 items-center justify-center rounded-full bg-brand-slate font-heading text-2xl text-brand-gold">
-              {initials(member.name)}
-            </span>
-          </div>
-        )}
+    <Card className="overflow-hidden border-0 bg-transparent shadow-md transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-xl motion-reduce:transition-none">
+      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-bg-secondary">
+        <Image
+          src={member.photoUrl}
+          alt={`Foto anggota tim KKN Sukamenak 120, kategori ${member.role}`}
+          fill
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          className="object-contain"
+        />
       </div>
-      <CardContent className="space-y-1 p-5">
-        <p className="font-heading text-lg leading-snug text-text-main">
-          {member.name}
-        </p>
-        <p className="text-sm text-text-muted">{member.role}</p>
-      </CardContent>
     </Card>
   );
 }

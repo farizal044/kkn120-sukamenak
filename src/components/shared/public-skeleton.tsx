@@ -12,7 +12,11 @@ type PublicSkeletonProps = {
 export function PublicSkeleton({ cards = 6, detail = false }: PublicSkeletonProps) {
   if (detail) {
     return (
-      <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+      <div
+        role="status"
+        aria-label="Memuat halaman"
+        className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:px-8"
+      >
         <Skeleton className="h-5 w-32" />
         <Skeleton className="mt-4 h-10 w-3/4 max-w-2xl" />
         <Skeleton className="mt-3 h-5 w-1/2 max-w-md" />
@@ -35,7 +39,11 @@ export function PublicSkeleton({ cards = 6, detail = false }: PublicSkeletonProp
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+    <div
+      role="status"
+      aria-label="Memuat halaman"
+      className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:px-8"
+    >
       <Skeleton className="h-5 w-32" />
       <Skeleton className="mt-4 h-10 w-2/3 max-w-xl" />
       <Skeleton className="mt-3 h-5 w-1/2 max-w-md" />

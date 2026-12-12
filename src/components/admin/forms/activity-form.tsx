@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { startNavigationFeedback } from "@/components/shared/navigation-feedback";
 import {
   Form,
   FormControl,
@@ -53,12 +54,15 @@ export function ActivityForm({
 }: ActivityFormProps) {
   const router = useRouter();
   const [isSaving, setIsSaving] = useState(false);
+  const submitLock = useRef(false);
   const form = useForm<ActivityFormValues>({
     resolver: zodResolver(activitySchema),
     defaultValues: defaultValues ?? emptyValues,
   });
 
   async function onSubmit(values: ActivityFormValues) {
+    if (submitLock.current) return;
+    submitLock.current = true;
     setIsSaving(true);
     try {
       let result;
@@ -78,18 +82,23 @@ export function ActivityForm({
       }
 
       toast.success(result.message);
+      startNavigationFeedback();
       router.push("/admin/activities");
-      router.refresh();
     } catch {
       toast.error("Gagal menyimpan kegiatan. Silakan coba lagi.");
     } finally {
+      submitLock.current = false;
       setIsSaving(false);
     }
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="space-y-6"
+        aria-busy={isSaving}
+      >
         <FormField
           control={form.control}
           name="title"
@@ -191,7 +200,11 @@ export function ActivityForm({
           </Button>
           <Button type="submit" disabled={isSaving}>
             {isSaving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-            {mode === "create" ? "Simpan Kegiatan" : "Simpan Perubahan"}
+            {isSaving
+              ? "Menyimpan..."
+              : mode === "create"
+                ? "Simpan Kegiatan"
+                : "Simpan Perubahan"}
           </Button>
         </div>
       </form>

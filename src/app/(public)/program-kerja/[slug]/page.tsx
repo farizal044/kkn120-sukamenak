@@ -157,6 +157,7 @@ export default async function ProgramDetailPage({
                   <ActivityCard
                     activity={{
                       id: activity.id,
+                      slug: activity.slug,
                       title: activity.title,
                       dateLabel: formatDate(activity.date),
                       category: activity.category,

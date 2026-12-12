@@ -1,0 +1,134 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, CalendarDays, MapPin, Target } from "lucide-react";
+
+import { MediaGallery } from "@/components/public/media-gallery";
+import { PageHero } from "@/components/public/page-hero";
+import { Reveal } from "@/components/motion/reveal";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { SECTOR_LABELS } from "@/lib/constants";
+import { formatLongDate } from "@/lib/format";
+import { getActivityBySlug } from "@/server/queries/public";
+
+export const dynamic = "force-dynamic";
+
+type ActivityDetailPageProps = {
+  params: { slug: string };
+};
+
+export async function generateMetadata({
+  params,
+}: ActivityDetailPageProps): Promise<Metadata> {
+  const activity = await getActivityBySlug(params.slug);
+  if (!activity) {
+    notFound();
+  }
+
+  return {
+    title: activity.title,
+    description: activity.description.slice(0, 160),
+  };
+}
+
+export default async function ActivityDetailPage({
+  params,
+}: ActivityDetailPageProps) {
+  const activity = await getActivityBySlug(params.slug);
+  if (!activity) notFound();
+
+  return (
+    <>
+      <PageHero eyebrow="Kegiatan" title={activity.title}>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge
+            variant="outline"
+            className="border-brand-copper/30 bg-brand-copper/10 text-[#8a5f40]"
+          >
+            {activity.category}
+          </Badge>
+          <span className="inline-flex items-center gap-1.5 text-xs text-text-muted">
+            <CalendarDays className="size-3.5" aria-hidden="true" />
+            {formatLongDate(activity.date)}
+          </span>
+          {activity.location ? (
+            <span className="inline-flex items-center gap-1.5 text-xs text-text-muted">
+              <MapPin className="size-3.5" aria-hidden="true" />
+              {activity.location}
+            </span>
+          ) : null}
+        </div>
+        <Button asChild variant="ghost" size="sm" className="-ml-2 mt-4">
+          <Link href="/kegiatan">
+            <ArrowLeft aria-hidden="true" />
+            Kembali ke daftar kegiatan
+          </Link>
+        </Button>
+      </PageHero>
+
+      <div className="mx-auto w-full max-w-6xl space-y-14 px-4 py-14 sm:px-6 lg:px-8">
+        <div className="grid gap-10 lg:grid-cols-[1.4fr_0.6fr]">
+          <Reveal>
+            <article className="space-y-4">
+              <h2 className="font-heading text-2xl text-text-main">
+                Deskripsi Kegiatan
+              </h2>
+              <p className="whitespace-pre-line text-sm leading-relaxed text-text-muted sm:text-base">
+                {activity.description}
+              </p>
+            </article>
+          </Reveal>
+
+          <Reveal delay={0.05}>
+            <div className="space-y-4 rounded-xl border bg-bg-secondary p-6">
+              <p className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-brand-copper">
+                <Target className="size-4" aria-hidden="true" />
+                Program Terkait
+              </p>
+              {activity.programs.length === 0 ? (
+                <p className="text-sm leading-relaxed text-text-muted">
+                  Kegiatan ini belum dikaitkan ke program kerja.
+                </p>
+              ) : (
+                <ul className="space-y-2 text-sm">
+                  {activity.programs.map((program) => (
+                    <li key={program.id}>
+                      <Link
+                        href={`/program-kerja/${program.slug}`}
+                        className="block rounded-lg border bg-card p-3 transition-colors hover:border-brand-copper"
+                      >
+                        <span className="block font-medium text-text-main">
+                          {program.name}
+                        </span>
+                        <span className="text-xs text-text-muted">
+                          {SECTOR_LABELS[program.sector]}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </Reveal>
+        </div>
+
+        {activity.media.length > 0 ? (
+          <section className="space-y-6">
+            <Reveal>
+              <div className="space-y-1">
+                <p className="text-xs font-medium uppercase tracking-[0.24em] text-brand-copper">
+                  Dokumentasi
+                </p>
+                <h2 className="font-heading text-2xl text-text-main">
+                  Media Kegiatan
+                </h2>
+              </div>
+            </Reveal>
+            <MediaGallery items={activity.media} />
+          </section>
+        ) : null}
+      </div>
+    </>
+  );
+}

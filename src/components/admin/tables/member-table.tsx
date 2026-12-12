@@ -12,18 +12,24 @@ import { deleteMember } from "@/server/actions/member";
 
 export type MemberRow = {
   id: string;
-  name: string;
+  name: string | null;
   role: string;
   photoUrl: string | null;
   published: boolean;
 };
 
+function memberLabel(member: MemberRow) {
+  return member.name?.trim() || `Foto ${member.role} (${member.id.slice(-6)})`;
+}
+
 const columns: ColumnDef<MemberRow>[] = [
   {
     accessorKey: "name",
-    header: "Nama",
+    header: "Identitas Foto",
     cell: ({ row }) => (
-      <span className="font-medium text-text-main">{row.original.name}</span>
+      <span className="font-medium text-text-main">
+        {memberLabel(row.original)}
+      </span>
     ),
   },
   {
@@ -57,14 +63,14 @@ const columns: ColumnDef<MemberRow>[] = [
         <Button asChild variant="ghost" size="icon">
           <Link
             href={`/admin/members/${row.original.id}/edit`}
-            aria-label={`Edit ${row.original.name}`}
+            aria-label={`Edit ${memberLabel(row.original)}`}
           >
             <Pencil aria-hidden="true" />
           </Link>
         </Button>
         <DeleteButton
           id={row.original.id}
-          label={row.original.name}
+          label={memberLabel(row.original)}
           action={deleteMember}
         />
       </div>
@@ -77,7 +83,7 @@ export function MemberTable({ data }: { data: MemberRow[] }) {
     <DataTable
       columns={columns}
       data={data}
-      searchPlaceholder="Cari nama atau peran..."
+      searchPlaceholder="Cari identitas foto atau peran..."
       emptyMessage="Belum ada anggota tim. Tambahkan anggota pertama."
     />
   );

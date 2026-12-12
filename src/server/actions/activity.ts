@@ -60,6 +60,7 @@ export async function createActivity(
   });
 
   revalidateContent("activity", {
+    slug,
     programSlugs: await programSlugsByIds(data.programIds),
   });
   return { ok: true, message: "Kegiatan berhasil dibuat." };
@@ -120,7 +121,11 @@ export async function updateActivity(
     ...(await programSlugsByIds(data.programIds)),
   ]);
 
-  revalidateContent("activity", { programSlugs: [...slugs] });
+  revalidateContent("activity", {
+    slug,
+    previousSlug: existing.slug === slug ? undefined : existing.slug,
+    programSlugs: [...slugs],
+  });
   return { ok: true, message: "Kegiatan berhasil diperbarui." };
 }
 
@@ -130,6 +135,7 @@ export async function deleteActivity(id: string): Promise<ActionResult> {
   const existing = await prisma.activity.findUnique({
     where: { id },
     select: {
+      slug: true,
       programs: { select: { slug: true } },
     },
   });
@@ -140,6 +146,7 @@ export async function deleteActivity(id: string): Promise<ActionResult> {
   await prisma.activity.delete({ where: { id } });
 
   revalidateContent("activity", {
+    slug: existing.slug,
     programSlugs: existing.programs.map((program) => program.slug),
   });
   return { ok: true, message: "Kegiatan berhasil dihapus." };

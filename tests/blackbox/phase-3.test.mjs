@@ -51,7 +51,8 @@ const data = {
   programEdited: `${PREFIX} Program Revisi`,
   activity: `${PREFIX} Kegiatan`,
   activityEdited: `${PREFIX} Kegiatan Revisi`,
-  member: `${PREFIX} Anggota`,
+  member: "",
+  memberPhotoUrl: `https://res.cloudinary.com/demo/image/upload/${STAMP}.jpg`,
   media: `${PREFIX} Media`,
   mediaEdited: `${PREFIX} Media Revisi`,
 };
@@ -113,7 +114,9 @@ after(async () => {
     await prisma.mediaItem.deleteMany({ where: { title: { startsWith: PREFIX } } });
     await prisma.activity.deleteMany({ where: { title: { startsWith: PREFIX } } });
     await prisma.program.deleteMany({ where: { name: { startsWith: PREFIX } } });
-    await prisma.member.deleteMany({ where: { name: { startsWith: PREFIX } } });
+    await prisma.member.deleteMany({
+      where: { photoUrl: data.memberPhotoUrl },
+    });
     await prisma.user.deleteMany({ where: { email: USER_EMAIL } });
   } finally {
     await prisma.$disconnect();
@@ -284,16 +287,23 @@ test("TC-P3-08 — Edit kegiatan memperbarui judul, kategori, dan lokasi", async
 test("TC-P3-09 — Buat anggota tim tampil publik lalu edit perannya", async () => {
   await page.goto(`${baseUrl}/admin/members/new`);
 
-  await page.getByLabel("Nama Anggota").fill(data.member);
+  assert.equal(await page.getByLabel("Nama Anggota").count(), 0);
+  await page.getByLabel("URL Foto").fill(data.memberPhotoUrl);
   await page.getByRole("button", { name: "Bendahara", exact: true }).click();
   await chooseOption("Visibilitas", "Tampilkan di halaman publik");
   await page.getByRole("button", { name: "Simpan Anggota" }).click();
 
   await waitForToast("Anggota tim berhasil ditambahkan.");
   await page.waitForURL("**/admin/members");
+  const createdMember = await prisma.member.findFirst({
+    where: { photoUrl: data.memberPhotoUrl },
+  });
+  assert.ok(createdMember, "Anggota baru tersimpan di database");
+  data.member = `Foto ${createdMember.role} (${createdMember.id.slice(-6)})`;
   assert.equal(await rowText(data.member), 1);
-  await page.locator("table").getByText("Ya", { exact: true }).waitFor();
-  await page.locator("table").getByText("Bendahara", { exact: true }).waitFor();
+  const memberRow = page.locator("table tr").filter({ hasText: data.member });
+  await memberRow.getByText("Ya", { exact: true }).waitFor();
+  await memberRow.getByText("Bendahara", { exact: true }).waitFor();
 
   await page.getByRole("link", { name: `Edit ${data.member}` }).click();
   await page.getByRole("heading", { name: "Edit Anggota Tim" }).waitFor();
@@ -302,7 +312,12 @@ test("TC-P3-09 — Buat anggota tim tampil publik lalu edit perannya", async () 
 
   await waitForToast("Anggota tim berhasil diperbarui.");
   await page.waitForURL("**/admin/members");
-  await page.locator("table").getByText("Sekretaris", { exact: true }).waitFor();
+  data.member = `Foto Sekretaris (${createdMember.id.slice(-6)})`;
+  await page
+    .locator("table tr")
+    .filter({ hasText: data.member })
+    .getByText("Sekretaris", { exact: true })
+    .waitFor();
 });
 
 test("TC-P3-10 — User baru role ADMIN terbatas, tidak dapat membuka menu Users", async () => {

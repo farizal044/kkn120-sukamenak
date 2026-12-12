@@ -34,3 +34,29 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## CI/CD
+
+GitHub Actions runs the `CI/CD` workflow on pull requests to `main` and pushes to
+`main`. It validates the Prisma schema, generates the Prisma client, runs lint
+and TypeScript checks, and builds the app. CI uses placeholder database/auth
+values and does not connect to or modify a real database.
+
+The same workflow deploys to Vercel after CI passes:
+
+1. Link the GitHub repository to the Vercel project.
+2. Add `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID` under GitHub
+   **Settings → Secrets and variables → Actions**. The workflow skips preview
+   deployment for forked pull requests where GitHub withholds secrets.
+3. Configure `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`, and
+   `AUTH_TRUST_HOST=true` in the Vercel Preview and Production environments.
+   Add Cloudinary variables when media uploads are enabled.
+4. Disable automatic Git deployments in Vercel to avoid duplicate deployments;
+   this workflow creates previews for pull requests and production deployments
+   for pushes to `main`.
+5. Protect `main` in GitHub and require the `CI/CD / Validate` check before
+   merging.
+
+CI intentionally does not run `prisma migrate deploy`: migrations change the
+target database and should use the production `DIRECT_URL` in a separately
+controlled deployment step.

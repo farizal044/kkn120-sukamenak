@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { CalendarDays, MapPin } from "lucide-react";
+import { ArrowRight, CalendarDays, MapPin } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 
 export type ActivityCardData = {
   id: string;
+  slug: string;
   title: string;
   dateLabel: string;
   category: string;
@@ -33,11 +34,23 @@ export function ActivityCard({ activity }: { activity: ActivityCardData }) {
 
         <div className="space-y-2">
           <h3 className="font-heading text-xl leading-snug text-text-main">
-            {activity.title}
+            <Link
+              href={`/kegiatan/${activity.slug}`}
+              className="transition-colors hover:text-brand-slate"
+            >
+              {activity.title}
+            </Link>
           </h3>
           <p className="line-clamp-3 text-sm leading-relaxed text-text-muted">
             {activity.description}
           </p>
+          <Link
+            href={`/kegiatan/${activity.slug}`}
+            className="inline-flex items-center gap-1 text-xs font-medium text-brand-slate transition-colors hover:text-brand-copper"
+          >
+            Lihat detail
+            <ArrowRight className="size-3.5" aria-hidden="true" />
+          </Link>
         </div>
 
         <div className="mt-auto space-y-2 border-t pt-4 text-xs text-text-muted">

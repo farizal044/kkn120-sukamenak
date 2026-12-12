@@ -1,11 +1,8 @@
 import { z } from "zod";
 
+import { isCloudinaryUrl } from "@/lib/media";
+
 export const memberSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(3, "Nama anggota minimal 3 karakter")
-    .max(120, "Nama anggota maksimal 120 karakter"),
   role: z
     .string()
     .trim()
@@ -14,9 +11,10 @@ export const memberSchema = z.object({
   photoUrl: z
     .string()
     .trim()
-    .optional()
-    .refine((value) => !value || /^https?:\/\//.test(value), {
-      message: "URL foto harus diawali http:// atau https://",
+    .min(1, "URL foto wajib diisi")
+    .url("Masukkan URL foto yang valid")
+    .refine(isCloudinaryUrl, {
+      message: "URL foto harus berasal dari Cloudinary.",
     }),
   published: z.boolean(),
 });

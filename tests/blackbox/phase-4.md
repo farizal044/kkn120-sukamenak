@@ -18,24 +18,25 @@ Prasyarat: `npm run build:test`, database terisi `SUPER_ADMIN`, `.env` berisi
 
 | ID | Skenario | Langkah | Hasil yang Diharapkan | Otomatis |
 |---|---|---|---|---|
-| TC-P4-01 | Semua route publik tersedia | GET `/`, `/profil-kkn`, `/profil-desa`, `/program-kerja`, detail program, `/kegiatan`, `/timeline`, `/hasil-dampak`, `/dokumentasi`, `/tim`, `/kontak` | Semua `200`, setiap halaman memuat `<header>`, `<footer>`, dan brand "KKN Sukamenak 120" | ✅ |
+| TC-P4-01 | Semua route publik tersedia | GET `/`, `/profil-kkn`, `/profil-desa`, `/program-kerja`, detail program, `/kegiatan`, detail kegiatan, `/timeline`, `/hasil-dampak`, `/dokumentasi`, `/tim`, `/kontak` | Semua `200`, setiap halaman memuat `<header>`, `<footer>`, dan brand "KKN Sukamenak 120" | ✅ |
 | TC-P4-02 | Beranda | GET `/` | Hero tampil, tiga kartu sektor, ringkasan desa berupa Empty State, program terbaru tampil, media `APPROVED` tampil, media `RESTRICTED` tidak tampil | ✅ |
 | TC-P4-03 | Filter sektor program | Buka `/program-kerja`, klik "Kesehatan" → "Ekonomi & UMKM" → "Semua" | Program kesehatan tampil, hilang saat sektor lain dipilih, muncul lagi pada "Semua" | ✅ |
 | TC-P4-04 | Detail program & privasi | GET detail program fixture; GET slug yang tidak ada | Tujuan, sasaran, kegiatan, hasil `verified` + bukti, dan media `APPROVED` tampil; hasil belum verifikasi dan media `RESTRICTED` tidak tampil; slug tidak valid menampilkan halaman "Halaman tidak ditemukan" tanpa konten program | ✅ |
-| TC-P4-05 | Kegiatan & timeline | GET `/kegiatan` dan `/timeline` | Kedua kegiatan fixture tampil; timeline dikelompokkan per bulan dan urut kronologis (Februari sebelum Maret) | ✅ |
+| TC-P4-05 | Kegiatan & timeline | GET `/kegiatan` dan `/timeline` | Kedua kegiatan fixture tampil; kartu menautkan ke detail kegiatan; timeline dikelompokkan per bulan dan urut kronologis (Februari sebelum Maret) | ✅ |
 | TC-P4-06 | Hasil & dampak | GET `/hasil-dampak` | Hanya hasil `verified` + bukti pendukung yang tampil; hasil belum diverifikasi tidak tampil | ✅ |
-| TC-P4-07 | Tim & filter kategori | GET `/tim`; klik DPL lalu Pimpinan | Anggota `published` tampil; anggota `published: false` tidak tampil; Bendahara dan Sekretaris masuk ke filter Pimpinan | ✅ |
+| TC-P4-07 | Tim: foto utuh & filter kategori | GET `/tim`; klik DPL lalu Pimpinan | Card hanya menampilkan foto utuh tanpa teks nama/peran; hanya anggota `published` dengan foto tampil; Bendahara dan Sekretaris masuk ke filter Pimpinan | ✅ |
 | TC-P4-08 | Dokumentasi & lightbox | GET `/dokumentasi`; buka media, klik "Media berikutnya" lalu "Media sebelumnya" | Hanya media `APPROVED` tampil; dialog lightbox terbuka; judul media berubah saat navigasi dan kembali ke media pertama | ✅ |
 | TC-P4-09 | Profil & kontak tanpa data dummy | GET `/profil-kkn`, `/profil-desa`, `/kontak` | Masing-masing menampilkan Empty State "Konten/Informasi belum tersedia", bukan teks karangan | ✅ |
 | TC-P4-10 | Atribut `alt` gambar | Pindai seluruh `<img>` pada beranda, dokumentasi, tim, dan detail program | Setiap `<img>` memiliki `alt` tidak kosong | ✅ |
 | TC-P4-11 | Metadata per halaman | GET daftar program, detail program, kontak | `<title>` sesuai template `… | KKN Sukamenak 120` | ✅ |
 | TC-P4-12 | Responsif & menu seluler | Ukur `scrollWidth − innerWidth` pada 360/768/1440 untuk beranda, program, dokumentasi; buka menu seluler di 360px | Tidak ada overflow horizontal (≤ 1px); dialog menu tampil dan memuat tautan navigasi | ✅ |
 | TC-P4-13 | Admin → publik (revalidatePath) | Login, buat program via form admin, GET daftar & detail publik, lalu hapus via UI | Program baru langsung tampil di daftar dan detail publik; setelah dihapus, program hilang dari publik dan database | ✅ |
+| TC-P4-14 | Detail kegiatan | GET detail kegiatan fixture; GET slug kegiatan yang tidak ada | Judul, deskripsi lengkap, tanggal, lokasi, dan program terkait tampil; metadata judul benar; slug tidak valid menampilkan "Halaman tidak ditemukan" tanpa konten kegiatan | ✅ |
 
 ## Catatan hasil
 
-- 13/13 test Fase 4 lulus. Total suite Fase 1–4 = **47 lulus, 1 dilewati, 0 gagal**
-  dari 48 test (TC-P3-13 dilewati karena `CLOUDINARY_*` belum diisi).
+- 14/14 test Fase 4 lulus. Total suite Fase 1–4 = **48 lulus, 1 dilewati, 0 gagal**
+  dari 49 test (TC-P3-13 dilewati karena `CLOUDINARY_*` belum diisi).
 - Seluruh query publik terpusat di `src/server/queries/public.ts` dengan filter
   privasi wajib: media `permissionStatus: "APPROVED"`, hasil `verified: true`,
   anggota `published: true`. Fixture negatif membuktikan filter ini bekerja,

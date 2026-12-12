@@ -1,0 +1,119 @@
+name: CI/CD
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/kkn120?schema=public
+      DIRECT_URL: postgresql://postgres:postgres@127.0.0.1:5432/kkn120?schema=public
+      AUTH_SECRET: ci-build-only-placeholder
+      AUTH_TRUST_HOST: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate Prisma schema
+        run: npx prisma validate
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+  deploy:
+    name: Deploy to Vercel
+    needs: validate
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - name: Check Vercel secrets
+        id: vercel-secrets
+        shell: bash
+        run: |
+          if [[ -z "$VERCEL_ORG_ID" || -z "$VERCEL_PROJECT_ID" || -z "$VERCEL_TOKEN" ]]; then
+            if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+              echo "::warning::Vercel secrets are unavailable; skipping preview deployment (common for forked PRs)."
+              echo "ready=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "::error::Set VERCEL_ORG_ID, VERCEL_PROJECT_ID, and VERCEL_TOKEN in GitHub Actions secrets."
+              exit 1
+            fi
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout
+        if: steps.vercel-secrets.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        if: steps.vercel-secrets.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Vercel CLI
+        if: steps.vercel-secrets.outputs.ready == 'true'
+        run: npm install --global vercel
+
+      - name: Pull Vercel preview environment
+        if: steps.vercel-secrets.outputs.ready == 'true' && github.event_name == 'pull_request'
+        run: vercel pull --yes --environment=preview --token="$VERCEL_TOKEN"
+
+      - name: Build Vercel preview
+        if: steps.vercel-secrets.outputs.ready == 'true' && github.event_name == 'pull_request'
+        run: vercel build --token="$VERCEL_TOKEN"
+
+      - name: Deploy Vercel preview
+        if: steps.vercel-secrets.outputs.ready == 'true' && github.event_name == 'pull_request'
+        run: vercel deploy --prebuilt --token="$VERCEL_TOKEN"
+
+      - name: Pull Vercel production environment
+        if: steps.vercel-secrets.outputs.ready == 'true' && github.event_name == 'push'
+        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+
+      - name: Build Vercel production
+        if: steps.vercel-secrets.outputs.ready == 'true' && github.event_name == 'push'
+        run: vercel build --prod --token="$VERCEL_TOKEN"
+
+      - name: Deploy Vercel production
+        if: steps.vercel-secrets.outputs.ready == 'true' && github.event_name == 'push'
+        run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"

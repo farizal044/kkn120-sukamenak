@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Loader2, Trash2 } from "lucide-react";
@@ -31,24 +31,29 @@ export function DeleteButton({
   description,
 }: DeleteButtonProps) {
   const [open, setOpen] = useState(false);
-  const [pending, startTransition] = useTransition();
+  const [pending, setPending] = useState(false);
+  const deleteLock = useRef(false);
   const router = useRouter();
 
-  function handleDelete() {
-    startTransition(async () => {
-      try {
-        const result = await action(id);
-        if (result.ok) {
-          toast.success(result.message);
-          setOpen(false);
-          router.refresh();
-        } else {
-          toast.error(result.message);
-        }
-      } catch {
-        toast.error("Gagal menghapus data. Silakan coba lagi.");
+  async function handleDelete() {
+    if (deleteLock.current) return;
+    deleteLock.current = true;
+    setPending(true);
+    try {
+      const result = await action(id);
+      if (result.ok) {
+        toast.success(result.message);
+        setOpen(false);
+        router.refresh();
+      } else {
+        toast.error(result.message);
       }
-    });
+    } catch {
+      toast.error("Gagal menghapus data. Silakan coba lagi.");
+    } finally {
+      deleteLock.current = false;
+      setPending(false);
+    }
   }
 
   return (
@@ -85,13 +90,14 @@ export function DeleteButton({
             variant="destructive"
             onClick={handleDelete}
             disabled={pending}
+            aria-busy={pending}
           >
             {pending ? (
               <Loader2 className="animate-spin" aria-hidden="true" />
             ) : (
               <Trash2 aria-hidden="true" />
             )}
-            Hapus
+            {pending ? "Menghapus..." : "Hapus"}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -29,6 +29,10 @@ export function revalidateContent(
       break;
     case "activity":
       revalidatePath("/kegiatan");
+      if (options.slug) revalidatePath(`/kegiatan/${options.slug}`);
+      if (options.previousSlug) {
+        revalidatePath(`/kegiatan/${options.previousSlug}`);
+      }
       revalidatePath("/timeline");
       for (const slug of options.programSlugs ?? []) {
         revalidatePath(`/program-kerja/${slug}`);

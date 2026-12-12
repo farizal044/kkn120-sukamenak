@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { Loader2, LogIn } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { startNavigationFeedback } from "@/components/shared/navigation-feedback";
 import {
   Form,
   FormControl,
@@ -32,6 +33,7 @@ export function LoginForm() {
   const searchParams = useSearchParams();
   const callbackUrl = getSafeCallbackUrl(searchParams.get("callbackUrl"));
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submitLock = useRef(false);
 
   const form = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
@@ -42,6 +44,8 @@ export function LoginForm() {
   });
 
   async function onSubmit(values: LoginInput) {
+    if (submitLock.current) return;
+    submitLock.current = true;
     setIsSubmitting(true);
     try {
       const result = await signIn("credentials", {
@@ -57,18 +61,23 @@ export function LoginForm() {
       }
 
       toast.success("Berhasil masuk. Mengalihkan ke dashboard...");
+      startNavigationFeedback();
       router.push(callbackUrl);
-      router.refresh();
     } catch {
       toast.error("Tidak dapat terhubung ke server. Coba lagi.");
     } finally {
+      submitLock.current = false;
       setIsSubmitting(false);
     }
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="space-y-5"
+        aria-busy={isSubmitting}
+      >
         <FormField
           control={form.control}
           name="email"

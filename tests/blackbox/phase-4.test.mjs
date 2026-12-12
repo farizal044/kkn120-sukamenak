@@ -27,6 +27,8 @@ const PROGRAM_NAME = `${PREFIX} Program Kesehatan`;
 const PROGRAM_SLUG = `e2e-p4-${STAMP}-program-kesehatan`;
 const ACTIVITY_ONE = `${PREFIX} Penyuluhan Gizi`;
 const ACTIVITY_TWO = `${PREFIX} Kerja Bakti Desa`;
+const ACTIVITY_ONE_SLUG = `e2e-p4-${STAMP}-penyuluhan-gizi`;
+const ACTIVITY_TWO_SLUG = `e2e-p4-${STAMP}-kerja-bakti`;
 const APPROVED_ONE = `${PREFIX} Media Disetujui`;
 const APPROVED_TWO = `${PREFIX} Media Disetujui Dua`;
 const RESTRICTED = `${PREFIX} Media Dibatasi`;
@@ -100,7 +102,7 @@ before(async () => {
       plannedDate: new Date("2026-02-01"),
       activities: {
         create: {
-          slug: `e2e-p4-${STAMP}-penyuluhan-gizi`,
+          slug: ACTIVITY_ONE_SLUG,
           title: ACTIVITY_ONE,
           date: new Date("2026-02-10"),
           category: "Kesehatan",
@@ -114,7 +116,7 @@ before(async () => {
 
   await prisma.activity.create({
     data: {
-      slug: `e2e-p4-${STAMP}-kerja-bakti`,
+      slug: ACTIVITY_TWO_SLUG,
       title: ACTIVITY_TWO,
       date: new Date("2026-03-05"),
       category: "Lingkungan",
@@ -237,6 +239,7 @@ test("TC-P4-01 — Semua route publik merespons 200 + navbar/footer tampil", asy
     "/program-kerja",
     `/program-kerja/${PROGRAM_SLUG}`,
     "/kegiatan",
+    `/kegiatan/${ACTIVITY_ONE_SLUG}`,
     "/timeline",
     "/hasil-dampak",
     "/dokumentasi",
@@ -312,6 +315,11 @@ test("TC-P4-05 — Kegiatan & timeline: urutan dan pengelompokan bulan", async (
   const kegiatan = await getHtml("/kegiatan");
   await expectContains(kegiatan, ACTIVITY_ONE, "kegiatan");
   await expectContains(kegiatan, ACTIVITY_TWO, "kegiatan");
+  await expectContains(
+    kegiatan,
+    `href="/kegiatan/${ACTIVITY_ONE_SLUG}"`,
+    "tautan detail kegiatan",
+  );
 
   const timeline = await getHtml("/timeline");
   await expectContains(timeline, "Februari 2026", "timeline");
@@ -333,21 +341,51 @@ test("TC-P4-06 — Hasil & dampak hanya menampilkan outcome verified + bukti", a
 test("TC-P4-07 — Tim hanya menampilkan member published", async () => {
   const html = await getHtml("/tim");
 
-  await expectContains(html, MEMBER_PUBLIC, "tim");
-  await expectContains(html, MEMBER_SECRETARY, "tim");
-  await expectContains(html, "Bendahara", "tim");
-  await expectContains(html, "Sekretaris", "tim");
+  await expectContains(
+    html,
+    'alt="Foto anggota tim KKN Sukamenak 120, kategori Bendahara"',
+    "tim",
+  );
+  await expectContains(
+    html,
+    'alt="Foto anggota tim KKN Sukamenak 120, kategori Sekretaris"',
+    "tim",
+  );
+  await expectAbsent(html, MEMBER_PUBLIC, "tim");
+  await expectAbsent(html, MEMBER_SECRETARY, "tim");
   await expectAbsent(html, MEMBER_HIDDEN, "tim");
 
   await page.goto(`${baseUrl}/tim`);
   await page.getByRole("button", { name: "DPL", exact: true }).click();
   await page.waitForTimeout(150);
-  assert.equal(await page.getByText(MEMBER_PUBLIC, { exact: true }).count(), 0);
-  assert.equal(await page.getByText(MEMBER_SECRETARY, { exact: true }).count(), 0);
+  assert.equal(
+    await page
+      .getByRole("img", {
+        name: "Foto anggota tim KKN Sukamenak 120, kategori Bendahara",
+      })
+      .count(),
+    0,
+  );
+  assert.equal(
+    await page
+      .getByRole("img", {
+        name: "Foto anggota tim KKN Sukamenak 120, kategori Sekretaris",
+      })
+      .count(),
+    0,
+  );
 
   await page.getByRole("button", { name: "Pimpinan", exact: true }).click();
-  await page.getByText(MEMBER_PUBLIC, { exact: true }).waitFor();
-  await page.getByText(MEMBER_SECRETARY, { exact: true }).waitFor();
+  await page
+    .getByRole("img", {
+      name: "Foto anggota tim KKN Sukamenak 120, kategori Bendahara",
+    })
+    .waitFor();
+  await page
+    .getByRole("img", {
+      name: "Foto anggota tim KKN Sukamenak 120, kategori Sekretaris",
+    })
+    .waitFor();
 });
 
 test("TC-P4-08 — Dokumentasi: media APPROVED + lightbox navigasi", async () => {
@@ -482,4 +520,39 @@ test("TC-P4-13 — Perubahan admin langsung tampil di publik (revalidatePath)", 
     where: { name: REVALIDATE_NAME },
   });
   assert.equal(deleted, null);
+});
+
+test("TC-P4-14 — Detail kegiatan: deskripsi lengkap, program terkait, metadata", async () => {
+  const html = await getHtml(`/kegiatan/${ACTIVITY_ONE_SLUG}`);
+
+  await expectContains(html, ACTIVITY_ONE, "detail kegiatan");
+  await expectContains(html, "Deskripsi Kegiatan", "detail kegiatan");
+  await expectContains(
+    html,
+    "Kegiatan penyuluhan gizi untuk masyarakat desa pada pengujian fase empat.",
+    "detail kegiatan",
+  );
+  await expectContains(html, "Balai Desa Sukamenak", "detail kegiatan");
+  await expectContains(html, PROGRAM_NAME, "detail kegiatan");
+  assert.ok(
+    html.includes(`<title>${ACTIVITY_ONE} | KKN Sukamenak 120</title>`),
+    "Metadata judul detail kegiatan tidak sesuai",
+  );
+
+  const missing = await request(baseUrl, `/kegiatan/tidak-ada-${STAMP}`);
+  assert.ok(
+    missing.status === 200 || missing.status === 404,
+    `status tak terduga untuk slug kegiatan tidak valid: ${missing.status}`,
+  );
+  const missingHtml = await missing.text();
+  await expectContains(
+    missingHtml,
+    "Halaman tidak ditemukan",
+    "slug kegiatan tidak ditemukan",
+  );
+  await expectAbsent(
+    missingHtml,
+    "Deskripsi Kegiatan",
+    "slug kegiatan tidak ditemukan",
+  );
 });

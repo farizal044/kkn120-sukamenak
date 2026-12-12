@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -10,6 +10,7 @@ import type { PermissionStatus } from "@prisma/client";
 import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { startNavigationFeedback } from "@/components/shared/navigation-feedback";
 import {
   Form,
   FormControl,
@@ -68,6 +69,7 @@ export function MediaForm({
 }: MediaFormProps) {
   const router = useRouter();
   const [isSaving, setIsSaving] = useState(false);
+  const submitLock = useRef(false);
   const form = useForm<MediaFormValues>({
     resolver: zodResolver(mediaSchema),
     defaultValues: defaultValues ?? emptyValues,
@@ -96,6 +98,8 @@ export function MediaForm({
   }
 
   async function onSubmit(values: MediaFormValues) {
+    if (submitLock.current) return;
+    submitLock.current = true;
     setIsSaving(true);
     try {
       let result;
@@ -115,11 +119,12 @@ export function MediaForm({
       }
 
       toast.success(result.message);
+      startNavigationFeedback();
       router.push("/admin/media");
-      router.refresh();
     } catch {
       toast.error("Gagal menyimpan media. Silakan coba lagi.");
     } finally {
+      submitLock.current = false;
       setIsSaving(false);
     }
   }
@@ -129,7 +134,11 @@ export function MediaForm({
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="space-y-6"
+        aria-busy={isSaving}
+      >
         <div className="space-y-2">
           <p className="text-sm font-medium">Berkas Media</p>
           <MediaUpload
@@ -296,7 +305,11 @@ export function MediaForm({
           </Button>
           <Button type="submit" disabled={isSaving || !uploaded}>
             {isSaving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-            {mode === "create" ? "Simpan Media" : "Simpan Perubahan"}
+            {isSaving
+              ? "Menyimpan..."
+              : mode === "create"
+                ? "Simpan Media"
+                : "Simpan Perubahan"}
           </Button>
         </div>
       </form>

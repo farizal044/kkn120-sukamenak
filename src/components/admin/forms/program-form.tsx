@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -10,6 +10,7 @@ import type { Sector } from "@prisma/client";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { startNavigationFeedback } from "@/components/shared/navigation-feedback";
 import {
   Form,
   FormControl,
@@ -54,6 +55,7 @@ type ProgramFormProps = {
 export function ProgramForm({ mode, programId, defaultValues }: ProgramFormProps) {
   const router = useRouter();
   const [isSaving, setIsSaving] = useState(false);
+  const submitLock = useRef(false);
   const form = useForm<ProgramFormValues>({
     resolver: zodResolver(programSchema),
     defaultValues: defaultValues ?? emptyValues,
@@ -71,6 +73,8 @@ export function ProgramForm({ mode, programId, defaultValues }: ProgramFormProps
   }
 
   async function onSubmit(values: ProgramFormValues) {
+    if (submitLock.current) return;
+    submitLock.current = true;
     setIsSaving(true);
     try {
       let result;
@@ -90,11 +94,12 @@ export function ProgramForm({ mode, programId, defaultValues }: ProgramFormProps
       }
 
       toast.success(result.message);
+      startNavigationFeedback();
       router.push("/admin/programs");
-      router.refresh();
     } catch {
       toast.error("Gagal menyimpan program kerja. Silakan coba lagi.");
     } finally {
+      submitLock.current = false;
       setIsSaving(false);
     }
   }
@@ -108,7 +113,11 @@ export function ProgramForm({ mode, programId, defaultValues }: ProgramFormProps
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="space-y-6"
+        aria-busy={isSaving}
+      >
         <FormField
           control={form.control}
           name="name"
@@ -320,7 +329,11 @@ export function ProgramForm({ mode, programId, defaultValues }: ProgramFormProps
           </Button>
           <Button type="submit" disabled={isSaving}>
             {isSaving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-            {mode === "create" ? "Simpan Program" : "Simpan Perubahan"}
+            {isSaving
+              ? "Menyimpan..."
+              : mode === "create"
+                ? "Simpan Program"
+                : "Simpan Perubahan"}
           </Button>
         </div>
       </form>

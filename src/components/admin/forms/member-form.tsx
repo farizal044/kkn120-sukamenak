@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { startNavigationFeedback } from "@/components/shared/navigation-feedback";
 import {
   Form,
   FormControl,
@@ -40,7 +41,6 @@ type MemberFormProps = {
 };
 
 const emptyValues: MemberFormValues = {
-  name: "",
   role: "",
   photoUrl: "",
   published: false,
@@ -49,12 +49,15 @@ const emptyValues: MemberFormValues = {
 export function MemberForm({ mode, memberId, defaultValues }: MemberFormProps) {
   const router = useRouter();
   const [isSaving, setIsSaving] = useState(false);
+  const submitLock = useRef(false);
   const form = useForm<MemberFormValues>({
     resolver: zodResolver(memberSchema),
     defaultValues: defaultValues ?? emptyValues,
   });
 
   async function onSubmit(values: MemberFormValues) {
+    if (submitLock.current) return;
+    submitLock.current = true;
     setIsSaving(true);
     try {
       let result;
@@ -74,32 +77,23 @@ export function MemberForm({ mode, memberId, defaultValues }: MemberFormProps) {
       }
 
       toast.success(result.message);
+      startNavigationFeedback();
       router.push("/admin/members");
-      router.refresh();
     } catch {
       toast.error("Gagal menyimpan anggota tim. Silakan coba lagi.");
     } finally {
+      submitLock.current = false;
       setIsSaving(false);
     }
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Nama Anggota</FormLabel>
-              <FormControl>
-                <Input placeholder="Nama lengkap" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="space-y-6"
+        aria-busy={isSaving}
+      >
         <FormField
           control={form.control}
           name="role"
@@ -157,12 +151,13 @@ export function MemberForm({ mode, memberId, defaultValues }: MemberFormProps) {
           name="photoUrl"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>URL Foto (opsional)</FormLabel>
+              <FormLabel>URL Foto</FormLabel>
               <FormControl>
                 <Input placeholder="https://res.cloudinary.com/..." {...field} />
               </FormControl>
               <FormDescription>
-                Gunakan URL gambar yang dapat diakses publik.
+                Gunakan URL Cloudinary. Pastikan nama dan peran sudah tercetak
+                pada foto; gambar akan ditampilkan utuh tanpa dipotong.
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -203,7 +198,11 @@ export function MemberForm({ mode, memberId, defaultValues }: MemberFormProps) {
           </Button>
           <Button type="submit" disabled={isSaving}>
             {isSaving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-            {mode === "create" ? "Simpan Anggota" : "Simpan Perubahan"}
+            {isSaving
+              ? "Menyimpan..."
+              : mode === "create"
+                ? "Simpan Anggota"
+                : "Simpan Perubahan"}
           </Button>
         </div>
       </form>

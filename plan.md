@@ -19,7 +19,7 @@
 | Fase 1 | **Selesai** — build, typecheck, blackbox 6/6 lulus |
 | Fase 2 | **Selesai** — auth, login, admin shell, blackbox 14/14 lulus |
 | Fase 3 | **Selesai** — CRUD admin, upload graceful, blackbox 15/15 lulus |
-| Fase 4 | **Selesai** — halaman publik, privasi terfilter, blackbox 13/13 lulus |
+| Fase 4 | **Selesai** — halaman publik, privasi terfilter, blackbox 14/14 lulus |
 
 **Langkah berikutnya:** Seluruh fase selesai — siap verifikasi akhir & deploy.
 
@@ -85,6 +85,7 @@ ADMIN_PASSWORD=""
 | `/program-kerja` | `program-kerja/page.tsx` | Semua `Program` + filter sektor (client) |
 | `/program-kerja/[slug]` | `program-kerja/[slug]/page.tsx` | Detail program + activities + outcomes `verified: true` + media `APPROVED` |
 | `/kegiatan` | `kegiatan/page.tsx` | Semua `Activity` urut `date desc` |
+| `/kegiatan/[slug]` | `kegiatan/[slug]/page.tsx` | Detail kegiatan: deskripsi lengkap, program terkait, media `APPROVED` |
 | `/timeline` | `timeline/page.tsx` | `Activity` urut `date asc` (dikelompokkan per bulan) |
 | `/hasil-dampak` | `hasil-dampak/page.tsx` | `Outcome` yang `verified: true` + `evidence` |
 | `/dokumentasi` | `dokumentasi/page.tsx` | `MediaItem` `APPROVED` + Lightbox Dialog |
@@ -212,6 +213,7 @@ Per entitas: validasi Zod → Server Action (`auth()` baris pertama → guard ro
 - [x] `components/motion/reveal.tsx`: `whileInView` opacity 0→1, y 20→0, `viewport.once`, hormati `prefers-reduced-motion`.
 - [x] Beranda: Hero, ringkasan desa, 3 sektor, program terbaru, galeri pilihan.
 - [x] Program: filter sektor client-side + badge status (PLANNED abu, ONGOING copper, COMPLETED slate).
+- [x] Detail kegiatan: deskripsi lengkap (seperti detail program) + program terkait + media `APPROVED`.
 - [x] Dokumentasi: grid `APPROVED` + Lightbox shadcn Dialog (`alt` wajib, navigasi prev/next opsional via tombol).
 - [x] Tim, Hasil & Dampak (verified only + evidence), Timeline, Profil, Kontak.
 - [x] `loading.tsx` + Skeleton di semua route publik.

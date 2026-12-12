@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import { NavigationFeedback } from "@/components/shared/navigation-feedback";
 import { Toaster } from "@/components/ui/sonner";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -32,6 +33,7 @@ export default function RootLayout({
   return (
     <html lang="id" className={`${plusJakartaSans.variable} ${playfairDisplay.variable}`}>
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">
+        <NavigationFeedback />
         {children}
         <Toaster position="top-right" richColors closeButton />
       </body>
