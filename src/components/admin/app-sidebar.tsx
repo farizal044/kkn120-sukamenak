@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
@@ -87,9 +88,14 @@ export function AppSidebar({ user }: AppSidebarProps) {
           href="/admin"
           className="flex items-center gap-3 px-2 py-2 text-sidebar-foreground"
         >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-copper font-heading text-sm font-bold text-white">
-            KKN
-          </span>
+          <Image
+            src="/images/logo-bulat.png"
+            alt="Logo KKN Sukamenak 120"
+            width={64}
+            height={64}
+            priority
+            className="size-9 shrink-0 object-contain"
+          />
           <span className="flex flex-col leading-tight group-data-[collapsible=icon]:hidden">
             <span className="text-sm font-semibold">Sukamenak 120</span>
             <span className="text-xs text-sidebar-foreground/60">
