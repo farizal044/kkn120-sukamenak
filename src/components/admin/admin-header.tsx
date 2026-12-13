@@ -37,14 +37,20 @@ function getInitials(name: string | null, email: string) {
     .toUpperCase();
 }
 
+function resolvePageTitle(pathname: string) {
+  const match = ADMIN_NAV.filter((item) => {
+    if (item.href === "/admin" || item.href === "/admin/village-profile") {
+      return pathname === item.href;
+    }
+    return pathname === item.href || pathname.startsWith(`${item.href}/`);
+  }).sort((a, b) => b.href.length - a.href.length)[0];
+
+  return match?.title ?? "Dashboard";
+}
+
 export function AdminHeader({ user }: AdminHeaderProps) {
   const pathname = usePathname();
-  const currentPage =
-    ADMIN_NAV.find((item) =>
-      item.href === "/admin"
-        ? pathname === "/admin"
-        : pathname === item.href || pathname.startsWith(`${item.href}/`),
-    )?.title ?? "Dashboard";
+  const currentPage = resolvePageTitle(pathname);
 
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:px-6">

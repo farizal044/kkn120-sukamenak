@@ -83,10 +83,10 @@ export function AppSidebar({ user }: AppSidebarProps) {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="border-b border-sidebar-border/60">
+      <SidebarHeader className="h-16 shrink-0 justify-center border-b border-sidebar-border/60 p-0">
         <Link
           href="/admin"
-          className="flex items-center gap-3 px-2 py-2 text-sidebar-foreground"
+          className="flex h-full w-full items-center gap-3 px-4 text-sidebar-foreground group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
         >
           <Image
             src="/images/logo-bulat.png"
