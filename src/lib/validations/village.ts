@@ -291,6 +291,8 @@ export const villageFarmerGroupSchema = z
     phone: optionalText(60, "Telepon maksimal 60 karakter"),
     latitude: optionalCoordinate("Latitude", -90, 90),
     longitude: optionalCoordinate("Longitude", -180, 180),
+    imageUrl: optionalImageUrl,
+    imageCloudinaryId: optionalImageId,
     order: orderField,
     published: publishedField,
   })
@@ -300,6 +302,13 @@ export const villageFarmerGroupSchema = z
         code: z.ZodIssueCode.custom,
         message: "Latitude dan longitude harus diisi bersamaan.",
         path: ["latitude"],
+      });
+    }
+    if (data.imageCloudinaryId && !data.imageUrl) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Foto kelompok tani harus memiliki URL Cloudinary.",
+        path: ["imageUrl"],
       });
     }
   });

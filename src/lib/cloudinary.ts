@@ -22,6 +22,7 @@ const PAGE_BACKGROUND_FOLDER = `${UPLOAD_FOLDER}/page-backgrounds`;
 const VILLAGE_ASSET_FOLDERS: Record<VillageAssetType, string> = {
   cover: `${UPLOAD_FOLDER}/village/covers`,
   potential: `${UPLOAD_FOLDER}/village/potentials`,
+  "farmer-group": `${UPLOAD_FOLDER}/village/farmer-groups`,
   "map-point": `${UPLOAD_FOLDER}/village/map-points`,
 };
 

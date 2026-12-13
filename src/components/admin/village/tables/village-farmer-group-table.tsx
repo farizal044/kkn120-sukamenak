@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import type { ColumnDef } from "@tanstack/react-table";
-import { Pencil } from "lucide-react";
+import { Pencil, UsersRound } from "lucide-react";
 
 import { DataTable } from "@/components/admin/data-table";
 import { DeleteButton } from "@/components/admin/delete-button";
@@ -18,6 +19,7 @@ export type VillageFarmerGroupRow = {
   memberCount: number | null;
   commodities: string[];
   landAreaHectare: number | null;
+  imageUrl: string | null;
   published: boolean;
   order: number;
 };
@@ -27,11 +29,30 @@ const columns: ColumnDef<VillageFarmerGroupRow>[] = [
     accessorKey: "name",
     header: "Kelompok Tani",
     cell: ({ row }) => (
-      <div className="min-w-[180px]">
-        <p className="font-medium text-text-main">{row.original.name}</p>
-        <p className="text-xs text-text-muted">
-          {row.original.leader ? `Ketua: ${row.original.leader}` : "Ketua belum diisi"}
-        </p>
+      <div className="flex min-w-[180px] items-center gap-3">
+        {row.original.imageUrl ? (
+          <Image
+            src={row.original.imageUrl}
+            alt={`Foto ${row.original.name}`}
+            width={40}
+            height={40}
+            className="size-10 shrink-0 rounded-md object-cover"
+          />
+        ) : (
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-bg-secondary text-text-muted">
+            <UsersRound className="size-4" aria-hidden="true" />
+          </span>
+        )}
+        <div className="min-w-0">
+          <p className="truncate font-medium text-text-main">
+            {row.original.name}
+          </p>
+          <p className="text-xs text-text-muted">
+            {row.original.leader
+              ? `Ketua: ${row.original.leader}`
+              : "Ketua belum diisi"}
+          </p>
+        </div>
       </div>
     ),
   },

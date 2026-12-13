@@ -12,7 +12,7 @@ desa lain tanpa feature flag dan tanpa mengubah kode inti.
 - Narasi profil berurutan.
 - Potensi desa (pertanian, perkebunan, UMKM, dan lainnya) beserta komoditas,
   luas lahan, jumlah petani, dan produksi tahunan.
-- Kelompok tani.
+- Kelompok tani beserta foto, komoditas, anggota, dan lokasi.
 - Titik peta interaktif (Leaflet + OpenStreetMap).
 - Kontak dan media sosial desa.
 - Sumber data dan catatan verifikasi.
@@ -78,7 +78,7 @@ Sidebar admin menampilkan grup terpisah **Profil Desa** berdasarkan
 
 ## Upload gambar
 
-Endpoint: `POST /api/upload/village?asset=cover|potential|map-point`.
+Endpoint: `POST /api/upload/village?asset=cover|potential|farmer-group|map-point`.
 
 Prefiks public ID dan folder Cloudinary:
 
@@ -86,6 +86,7 @@ Prefiks public ID dan folder Cloudinary:
 | --- | --- | --- |
 | `cover` | `village-cover-` | `kkn-sukamenak-120/village/covers` |
 | `potential` | `village-potential-` | `kkn-sukamenak-120/village/potentials` |
+| `farmer-group` | `village-farmer-group-` | `kkn-sukamenak-120/village/farmer-groups` |
 | `map-point` | `village-map-point-` | `kkn-sukamenak-120/village/map-points` |
 
 Saat fork, ganti prefiks/folder di `src/lib/media.ts` dan
@@ -103,7 +104,8 @@ Saat fork, ganti prefiks/folder di `src/lib/media.ts` dan
 
 ## Migrasi dan seed
 
-Migrasi bersifat aditif: `prisma/migrations/0009_village_profile/migration.sql`.
+Migrasi bersifat aditif: `prisma/migrations/0009_village_profile/migration.sql`
+dan `prisma/migrations/0010_village_farmer_group_photo/migration.sql`.
 
 **Jangan** menjalankan `prisma migrate reset`. Terapkan ke database yang sudah
 ada setelah backup dan review:

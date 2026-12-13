@@ -466,6 +466,8 @@ export async function createVillageFarmerGroup(
       phone: parsed.data.phone || null,
       latitude: toNumber(parsed.data.latitude),
       longitude: toNumber(parsed.data.longitude),
+      imageUrl: parsed.data.imageUrl || null,
+      imageCloudinaryId: parsed.data.imageCloudinaryId || null,
       order: Number.parseInt(parsed.data.order, 10),
       published: parsed.data.published,
     },
@@ -488,29 +490,44 @@ export async function updateVillageFarmerGroup(
   }
   const existing = await prisma.villageFarmerGroup.findUnique({
     where: { id },
+    select: { imageCloudinaryId: true },
   });
   if (!existing) {
     return { ok: false, message: "Kelompok tani tidak ditemukan." };
   }
 
-  await prisma.villageFarmerGroup.update({
-    where: { id },
-    data: {
-      name: parsed.data.name,
-      leader: parsed.data.leader || null,
-      memberCount: toInt(parsed.data.memberCount),
-      commodities: toList(parsed.data.commodities),
-      landAreaHectare: toNumber(parsed.data.landAreaHectare),
-      address: parsed.data.address || null,
-      phone: parsed.data.phone || null,
-      latitude: toNumber(parsed.data.latitude),
-      longitude: toNumber(parsed.data.longitude),
-      order: Number.parseInt(parsed.data.order, 10),
-      published: parsed.data.published,
-    },
-  });
+  const data = {
+    name: parsed.data.name,
+    leader: parsed.data.leader || null,
+    memberCount: toInt(parsed.data.memberCount),
+    commodities: toList(parsed.data.commodities),
+    landAreaHectare: toNumber(parsed.data.landAreaHectare),
+    address: parsed.data.address || null,
+    phone: parsed.data.phone || null,
+    latitude: toNumber(parsed.data.latitude),
+    longitude: toNumber(parsed.data.longitude),
+    imageUrl: parsed.data.imageUrl || null,
+    imageCloudinaryId: parsed.data.imageCloudinaryId || null,
+    order: Number.parseInt(parsed.data.order, 10),
+    published: parsed.data.published,
+  };
+
+  await prisma.villageFarmerGroup.update({ where: { id }, data });
+
+  let warning: string | undefined;
+  if (
+    existing.imageCloudinaryId &&
+    existing.imageCloudinaryId !== data.imageCloudinaryId
+  ) {
+    warning = await cleanupVillageAsset(existing.imageCloudinaryId);
+  }
+
   revalidateContent("village");
-  return { ok: true, message: "Kelompok tani berhasil diperbarui." };
+  return {
+    ok: true,
+    message: "Kelompok tani berhasil diperbarui.",
+    warning,
+  };
 }
 
 export async function deleteVillageFarmerGroup(
@@ -519,13 +536,19 @@ export async function deleteVillageFarmerGroup(
   await requireAdmin();
   const existing = await prisma.villageFarmerGroup.findUnique({
     where: { id },
+    select: { imageCloudinaryId: true },
   });
   if (!existing) {
     return { ok: false, message: "Kelompok tani tidak ditemukan." };
   }
   await prisma.villageFarmerGroup.delete({ where: { id } });
+  const warning = await cleanupVillageAsset(existing.imageCloudinaryId);
   revalidateContent("village");
-  return { ok: true, message: "Kelompok tani berhasil dihapus." };
+  return {
+    ok: true,
+    message: "Kelompok tani berhasil dihapus.",
+    warning,
+  };
 }
 
 // --- TITIK PETA ---

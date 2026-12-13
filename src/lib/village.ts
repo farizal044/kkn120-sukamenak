@@ -114,6 +114,8 @@ export function toVillageFarmerGroupFormValues(
     phone: group.phone ?? "",
     latitude: numberToInput(group.latitude),
     longitude: numberToInput(group.longitude),
+    imageUrl: group.imageUrl ?? "",
+    imageCloudinaryId: group.imageCloudinaryId ?? "",
     order: String(group.order),
     published: group.published,
   };

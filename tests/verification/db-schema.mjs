@@ -49,6 +49,7 @@ const EXPECTED_COLUMNS = [
   ["VillagePotential", "category"],
   ["VillagePotential", "imageCloudinaryId"],
   ["VillageFarmerGroup", "commodities"],
+  ["VillageFarmerGroup", "imageCloudinaryId"],
   ["VillageMapPoint", "latitude"],
   ["VillageMapPoint", "longitude"],
   ["VillageSource", "url"],

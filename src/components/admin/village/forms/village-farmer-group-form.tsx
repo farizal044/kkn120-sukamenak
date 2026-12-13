@@ -8,6 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
+import { MediaUpload, type UploadedMedia } from "@/components/admin/media-upload";
 import { LocationPicker } from "@/components/admin/village/location-picker";
 import { StringListField } from "@/components/admin/village/string-list-field";
 import { startNavigationFeedback } from "@/components/shared/navigation-feedback";
@@ -15,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -48,6 +50,8 @@ const emptyValues: VillageFarmerGroupFormValues = {
   phone: "",
   latitude: "",
   longitude: "",
+  imageUrl: "",
+  imageCloudinaryId: "",
   order: "0",
   published: true,
 };
@@ -65,6 +69,7 @@ export function VillageFarmerGroupForm({
 }: VillageFarmerGroupFormProps) {
   const router = useRouter();
   const [isSaving, setIsSaving] = useState(false);
+  const [isImageUploading, setIsImageUploading] = useState(false);
   const submitLock = useRef(false);
   const form = useForm<VillageFarmerGroupFormValues>({
     resolver: zodResolver(villageFarmerGroupSchema),
@@ -90,7 +95,11 @@ export function VillageFarmerGroupForm({
         toast.error(result.message);
         return;
       }
-      toast.success(result.message);
+      if (result.warning) {
+        toast.warning(result.warning);
+      } else {
+        toast.success(result.message);
+      }
       startNavigationFeedback();
       router.push("/admin/village-profile/farmer-groups");
     } catch {
@@ -106,7 +115,7 @@ export function VillageFarmerGroupForm({
       <form
         onSubmit={form.handleSubmit(onSubmit)}
         className="space-y-6"
-        aria-busy={isSaving}
+        aria-busy={isSaving || isImageUploading}
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField
@@ -252,6 +261,47 @@ export function VillageFarmerGroupForm({
             });
           }}
           hint="Opsional. Klik peta untuk menandai lokasi kelompok tani."
+        />
+
+        <FormField
+          control={form.control}
+          name="imageUrl"
+          render={({ field }) => {
+            const imageId = form.watch("imageCloudinaryId");
+            const uploaded: UploadedMedia | null =
+              field.value && imageId
+                ? { secureUrl: field.value, cloudinaryId: imageId, type: "image" }
+                : null;
+
+            return (
+              <FormItem>
+                <FormLabel>Foto Kelompok Tani (opsional)</FormLabel>
+                <FormControl>
+                  <MediaUpload
+                    value={uploaded}
+                    onChange={(next) => {
+                      field.onChange(next?.secureUrl ?? "");
+                      form.setValue(
+                        "imageCloudinaryId",
+                        next?.cloudinaryId ?? "",
+                        { shouldDirty: true, shouldValidate: true },
+                      );
+                    }}
+                    alt="Pratinjau foto kelompok tani"
+                    uploadEndpoint="/api/upload/village?asset=farmer-group"
+                    imageOnly
+                    imageOnlyLabel="Pilih foto kelompok tani"
+                    onUploadingChange={setIsImageUploading}
+                    disabled={isSaving}
+                  />
+                </FormControl>
+                <FormDescription>
+                  Foto akan tampil pada kartu dan detail kelompok tani.
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            );
+          }}
         />
 
         <div className="grid gap-4 sm:grid-cols-2">

@@ -5,7 +5,12 @@ import { createVillageAssetUploadSignature } from "@/lib/cloudinary";
 import type { VillageAssetType } from "@/lib/media";
 
 function isVillageAssetType(value: string | null): value is VillageAssetType {
-  return value === "cover" || value === "potential" || value === "map-point";
+  return (
+    value === "cover" ||
+    value === "potential" ||
+    value === "farmer-group" ||
+    value === "map-point"
+  );
 }
 
 export async function POST(request: Request) {

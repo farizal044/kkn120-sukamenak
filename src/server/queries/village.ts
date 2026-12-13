@@ -131,6 +131,7 @@ export function getVillageFarmerGroups() {
       phone: true,
       latitude: true,
       longitude: true,
+      imageUrl: true,
     },
   });
 }
@@ -247,6 +248,7 @@ export function getAdminVillageFarmerGroups() {
       memberCount: true,
       commodities: true,
       landAreaHectare: true,
+      imageUrl: true,
       published: true,
       order: true,
     },

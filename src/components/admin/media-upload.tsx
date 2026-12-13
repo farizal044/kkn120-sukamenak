@@ -32,6 +32,7 @@ type MediaUploadProps = {
     | "/api/upload/content-cover?type=activity"
     | "/api/upload/village?asset=cover"
     | "/api/upload/village?asset=potential"
+    | "/api/upload/village?asset=farmer-group"
     | "/api/upload/village?asset=map-point";
   imageOnly?: boolean;
   imageOnlyLabel?: string;
