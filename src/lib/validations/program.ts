@@ -9,8 +9,14 @@ export const programSchema = z.object({
     .min(3, "Nama program minimal 3 karakter")
     .max(150, "Nama program maksimal 150 karakter"),
   sector: z.enum(
-    ["PENDIDIKAN_KESENIAN_OLAHRAGA", "KESEHATAN", "EKONOMI_UMKM"],
-    { invalid_type_error: "Sektor wajib dipilih" },
+    [
+      "PENDIDIKAN_KESENIAN_OLAHRAGA",
+      "KESEHATAN",
+      "EKONOMI_UMKM",
+      "TAMBAHAN",
+      "INSIDENTAL",
+    ],
+    { invalid_type_error: "Kategori wajib dipilih" },
   ),
   description: z
     .string()

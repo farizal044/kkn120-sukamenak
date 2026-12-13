@@ -19,8 +19,8 @@ Prasyarat: `npm run build:test`, database terisi `SUPER_ADMIN`, `.env` berisi
 | ID | Skenario | Langkah | Hasil yang Diharapkan | Otomatis |
 |---|---|---|---|---|
 | TC-P4-01 | Semua route publik tersedia | GET `/`, `/profil-kkn`, `/profil-desa`, `/program-kerja`, detail program, `/kegiatan`, detail kegiatan, `/timeline`, `/hasil-dampak`, `/dokumentasi`, `/tim`, `/kontak` | Semua `200`, setiap halaman memuat `<header>`, `<footer>`, dan brand "KKN Sukamenak 120" | ✅ |
-| TC-P4-02 | Beranda | GET `/` | Hero tampil, tiga kartu sektor, ringkasan desa dari sumber bertanggal 2013 dan tautan ke profil desa, program terbaru tampil, media `APPROVED` tampil, media `RESTRICTED` tidak tampil | ✅ |
-| TC-P4-03 | Filter sektor program | Buka `/program-kerja`, klik "Kesehatan" → "Ekonomi & UMKM" → "Semua" | Program kesehatan tampil, hilang saat sektor lain dipilih, muncul lagi pada "Semua" | ✅ |
+| TC-P4-02 | Beranda | GET `/` | Hero tampil, kategori program termasuk Pendidikan, Tambahan, dan Insidental, ringkasan desa dari sumber bertanggal 2013 dan tautan ke profil desa, program terbaru tampil, media `APPROVED` tampil, media `RESTRICTED` tidak tampil | ✅ |
+| TC-P4-03 | Filter kategori program | Buka `/program-kerja`, klik "Tambahan" → "Insidental" → "Kesehatan" → "Ekonomi & UMKM" → "Semua" | Program sesuai kategori tampil, program kategori lain tersembunyi, semua program muncul lagi pada "Semua" | ✅ |
 | TC-P4-04 | Detail program & privasi | GET detail program fixture; GET slug yang tidak ada | Tujuan, sasaran, kegiatan, hasil `verified` + bukti, dan media `APPROVED` tampil; hasil belum verifikasi dan media `RESTRICTED` tidak tampil; slug tidak valid menampilkan halaman "Halaman tidak ditemukan" tanpa konten program | ✅ |
 | TC-P4-05 | Kegiatan & timeline | GET `/kegiatan` dan `/timeline` | Kedua kegiatan fixture tampil; kartu menautkan ke detail kegiatan; timeline dikelompokkan per bulan dan urut kronologis (Februari sebelum Maret) | ✅ |
 | TC-P4-06 | Hasil & dampak | GET `/hasil-dampak` | Hanya hasil `verified` + bukti pendukung yang tampil; hasil belum diverifikasi tidak tampil | ✅ |

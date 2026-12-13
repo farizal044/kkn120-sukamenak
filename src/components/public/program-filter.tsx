@@ -6,15 +6,11 @@ import type { Sector } from "@prisma/client";
 import { ProgramCard, type ProgramCardData } from "@/components/public/program-card";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
-import { SECTOR_LABELS } from "@/lib/constants";
+import { SECTOR_LABELS, SECTOR_OPTIONS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { FolderKanban } from "lucide-react";
 
-const SECTORS: Sector[] = [
-  "PENDIDIKAN_KESENIAN_OLAHRAGA",
-  "KESEHATAN",
-  "EKONOMI_UMKM",
-];
+const SECTORS: Sector[] = SECTOR_OPTIONS;
 
 type SectorFilter = Sector | "ALL";
 
@@ -40,14 +36,14 @@ export function ProgramFilter({ programs, initialSector = "ALL" }: ProgramFilter
       <div
         className="flex flex-wrap gap-2"
         role="group"
-        aria-label="Filter sektor program"
+        aria-label="Filter kategori program"
       >
         <button
           type="button"
           onClick={() => setSector("ALL")}
           aria-pressed={sector === "ALL"}
           className={cn(
-            "rounded-full border px-4 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+            "min-h-11 rounded-full border px-4 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
             sector === "ALL"
               ? "border-brand-slate bg-brand-slate text-white"
               : "border-input bg-background text-text-muted hover:border-brand-copper hover:text-brand-slate",
@@ -62,7 +58,7 @@ export function ProgramFilter({ programs, initialSector = "ALL" }: ProgramFilter
             onClick={() => setSector(value)}
             aria-pressed={sector === value}
             className={cn(
-              "rounded-full border px-4 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+              "min-h-11 rounded-full border px-4 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
               sector === value
                 ? "border-brand-slate bg-brand-slate text-white"
                 : "border-input bg-background text-text-muted hover:border-brand-copper hover:text-brand-slate",

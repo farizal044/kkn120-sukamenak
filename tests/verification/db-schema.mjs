@@ -40,6 +40,24 @@ try {
   const enumNames = enums.map((row) => row.name);
   assert.deepEqual(EXPECTED_ENUMS.filter((name) => enumNames.includes(name)), EXPECTED_ENUMS);
 
+  const sectorValues = await prisma.$queryRaw`
+    SELECT e.enumlabel AS value
+    FROM pg_enum e
+    JOIN pg_type t ON t.oid = e.enumtypid
+    WHERE t.typname = 'Sector'
+    ORDER BY e.enumsortorder
+  `;
+  assert.deepEqual(
+    sectorValues.map((row) => row.value),
+    [
+      "PENDIDIKAN_KESENIAN_OLAHRAGA",
+      "KESEHATAN",
+      "EKONOMI_UMKM",
+      "TAMBAHAN",
+      "INSIDENTAL",
+    ],
+  );
+
   const columns = await prisma.$queryRaw`
     SELECT table_name, column_name FROM information_schema.columns
     WHERE table_schema = 'public'

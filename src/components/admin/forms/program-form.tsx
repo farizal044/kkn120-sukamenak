@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import type { Sector } from "@prisma/client";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -33,7 +32,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { PROGRAM_STATUS_META, SECTOR_LABELS } from "@/lib/constants";
+import {
+  PROGRAM_STATUS_META,
+  SECTOR_LABELS,
+  SECTOR_OPTIONS,
+} from "@/lib/constants";
 import {
   programSchema,
   type ProgramFormValues,
@@ -152,15 +155,15 @@ export function ProgramForm({ mode, programId, defaultValues }: ProgramFormProps
             name="sector"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Sektor</FormLabel>
+                <FormLabel>Kategori</FormLabel>
                 <Select value={field.value} onValueChange={field.onChange}>
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder="Pilih sektor" />
+                      <SelectValue placeholder="Pilih kategori" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {(Object.keys(SECTOR_LABELS) as Sector[]).map((sector) => (
+                    {SECTOR_OPTIONS.map((sector) => (
                       <SelectItem key={sector} value={sector}>
                         {SECTOR_LABELS[sector]}
                       </SelectItem>

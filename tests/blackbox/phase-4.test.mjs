@@ -25,6 +25,8 @@ const PREFIX = `E2E P4 ${STAMP}`;
 
 const PROGRAM_NAME = `${PREFIX} Program Kesehatan`;
 const PROGRAM_SLUG = `e2e-p4-${STAMP}-program-kesehatan`;
+const ADDITIONAL_PROGRAM_NAME = `${PREFIX} Program Tambahan`;
+const INCIDENTAL_PROGRAM_NAME = `${PREFIX} Program Insidental`;
 const ACTIVITY_ONE = `${PREFIX} Penyuluhan Gizi`;
 const ACTIVITY_TWO = `${PREFIX} Kerja Bakti Desa`;
 const ACTIVITY_ONE_SLUG = `e2e-p4-${STAMP}-penyuluhan-gizi`;
@@ -114,6 +116,29 @@ before(async () => {
         },
       },
     },
+  });
+
+  await prisma.program.createMany({
+    data: [
+      {
+        slug: `e2e-p4-${STAMP}-program-tambahan`,
+        name: ADDITIONAL_PROGRAM_NAME,
+        sector: "TAMBAHAN",
+        description: "Program tambahan untuk pengujian filter kategori.",
+        objectives: ["Mendukung kebutuhan masyarakat"],
+        targetAudience: ["Masyarakat Desa Sukamenak"],
+        status: "PLANNED",
+      },
+      {
+        slug: `e2e-p4-${STAMP}-program-insidental`,
+        name: INCIDENTAL_PROGRAM_NAME,
+        sector: "INSIDENTAL",
+        description: "Program insidental untuk pengujian filter kategori.",
+        objectives: ["Menangani kebutuhan insidental"],
+        targetAudience: ["Masyarakat Desa Sukamenak"],
+        status: "PLANNED",
+      },
+    ],
   });
 
   await prisma.activity.create({
@@ -257,13 +282,15 @@ test("TC-P4-01 — Semua route publik merespons 200 + navbar/footer tampil", asy
   }
 });
 
-test("TC-P4-02 — Beranda: hero, 3 sektor, program terbaru, media APPROVED saja", async () => {
+test("TC-P4-02 — Beranda: kategori program, program terbaru, media APPROVED saja", async () => {
   const html = await getHtml("/");
 
-  await expectContains(html, "Tiga Sektor Program", "beranda");
-  await expectContains(html, "Pendidikan, Kesenian &amp; Olahraga", "beranda");
+  await expectContains(html, "Kategori Program", "beranda");
+  await expectContains(html, "Pendidikan", "beranda");
   await expectContains(html, "Kesehatan", "beranda");
   await expectContains(html, "Ekonomi &amp; UMKM", "beranda");
+  await expectContains(html, "Tambahan", "beranda");
+  await expectContains(html, "Insidental", "beranda");
   await expectContains(html, "Catatan blog Desa Sukamenak dari 2013", "beranda");
   await expectContains(html, "Baca profil desa", "beranda");
   await expectContains(html, PROGRAM_NAME, "beranda");
@@ -271,9 +298,17 @@ test("TC-P4-02 — Beranda: hero, 3 sektor, program terbaru, media APPROVED saja
   await expectAbsent(html, RESTRICTED, "beranda");
 });
 
-test("TC-P4-03 — Filter sektor program bekerja di browser", async () => {
+test("TC-P4-03 — Filter kategori program bekerja di browser", async () => {
   await page.goto(`${baseUrl}/program-kerja`);
   await page.getByRole("heading", { name: "Program Kerja KKN Sukamenak 120" }).waitFor();
+
+  await page.getByRole("button", { name: "Tambahan", exact: true }).click();
+  await page.getByText(ADDITIONAL_PROGRAM_NAME, { exact: true }).first().waitFor();
+  assert.equal(await page.getByText(PROGRAM_NAME, { exact: true }).count(), 0);
+
+  await page.getByRole("button", { name: "Insidental", exact: true }).click();
+  await page.getByText(INCIDENTAL_PROGRAM_NAME, { exact: true }).first().waitFor();
+  assert.equal(await page.getByText(ADDITIONAL_PROGRAM_NAME, { exact: true }).count(), 0);
 
   await page.getByRole("button", { name: "Kesehatan", exact: true }).click();
   await page.getByText(PROGRAM_NAME, { exact: true }).first().waitFor();
@@ -284,6 +319,7 @@ test("TC-P4-03 — Filter sektor program bekerja di browser", async () => {
 
   await page.getByRole("button", { name: "Semua", exact: true }).click();
   await page.getByText(PROGRAM_NAME, { exact: true }).first().waitFor();
+  await page.getByText(ADDITIONAL_PROGRAM_NAME, { exact: true }).first().waitFor();
 });
 
 test("TC-P4-04 — Detail program: tujuan, sasaran, kegiatan, hasil verified, media APPROVED", async () => {

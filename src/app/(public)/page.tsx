@@ -4,10 +4,12 @@ import Link from "next/link";
 import {
   ArrowRight,
   FileText,
+  FolderKanban,
   GraduationCap,
   HeartPulse,
   Images,
   Store,
+  Zap,
 } from "lucide-react";
 
 import { Reveal } from "@/components/motion/reveal";
@@ -39,6 +41,8 @@ const SECTOR_CARDS = [
   },
   { sector: "KESEHATAN" as const, icon: HeartPulse },
   { sector: "EKONOMI_UMKM" as const, icon: Store },
+  { sector: "TAMBAHAN" as const, icon: FolderKanban },
+  { sector: "INSIDENTAL" as const, icon: Zap },
 ];
 
 export default async function HomePage() {
@@ -149,11 +153,11 @@ export default async function HomePage() {
           <Reveal>
             <SectionHeading
               eyebrow="Fokus Pengabdian"
-              title="Tiga Sektor Program"
-              description="Program kerja kelompok dikelompokkan ke dalam tiga sektor utama."
+              title="Kategori Program"
+              description="Telusuri program kerja berdasarkan sektor utama maupun kategori tambahan."
             />
           </Reveal>
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {SECTOR_CARDS.map((card, index) => {
               const Icon = card.icon;
               const count = counts.get(card.sector) ?? 0;

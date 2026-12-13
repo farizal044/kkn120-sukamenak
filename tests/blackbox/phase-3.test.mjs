@@ -288,7 +288,7 @@ test("TC-P3-05 — Buat program dengan dua tujuan & dua sasaran", async () => {
   await page.getByRole("button", { name: "Pilih foto program" }).waitFor();
 
   await page.getByLabel("Nama Program").fill(data.program);
-  await chooseOption("Sektor", "Kesehatan");
+  await chooseOption("Kategori", "Tambahan");
   await chooseOption("Status", "Sedang Berjalan");
   await page
     .getByLabel("Deskripsi", { exact: true })
@@ -307,7 +307,7 @@ test("TC-P3-05 — Buat program dengan dua tujuan & dua sasaran", async () => {
   await waitForToast("Program kerja berhasil dibuat.");
   await page.waitForURL("**/admin/programs");
   assert.equal(await rowText(data.program), 1, "Program baru tidak muncul di tabel");
-  await page.locator("table").getByText("Kesehatan", { exact: true }).waitFor();
+  await page.locator("table").getByText("Tambahan", { exact: true }).waitFor();
   await page.locator("table").getByText("Sedang Berjalan", { exact: true }).waitFor();
 });
 

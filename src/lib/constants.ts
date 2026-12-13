@@ -72,10 +72,14 @@ export function matchesTeamMemberFilter(
 }
 
 export const SECTOR_LABELS: Record<Sector, string> = {
-  PENDIDIKAN_KESENIAN_OLAHRAGA: "Pendidikan, Kesenian & Olahraga",
+  PENDIDIKAN_KESENIAN_OLAHRAGA: "Pendidikan",
   KESEHATAN: "Kesehatan",
   EKONOMI_UMKM: "Ekonomi & UMKM",
+  TAMBAHAN: "Tambahan",
+  INSIDENTAL: "Insidental",
 };
+
+export const SECTOR_OPTIONS = Object.keys(SECTOR_LABELS) as Sector[];
 
 export const PROGRAM_STATUS_META: Record<
   ProgramStatus,

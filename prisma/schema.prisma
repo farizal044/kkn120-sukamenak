@@ -50,6 +50,8 @@ enum Sector {
   PENDIDIKAN_KESENIAN_OLAHRAGA
   KESEHATAN
   EKONOMI_UMKM
+  TAMBAHAN
+  INSIDENTAL
 }
 
 enum ProgramStatus {
