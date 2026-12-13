@@ -37,6 +37,36 @@ export function AppSidebar({ user }: AppSidebarProps) {
   const items = ADMIN_NAV.filter(
     (item) => !item.superAdminOnly || user.role === "SUPER_ADMIN",
   );
+  const mainItems = items.filter((item) => item.group !== "village");
+  const villageItems = items.filter((item) => item.group === "village");
+
+  function isItemActive(href: string) {
+    if (href === "/admin" || href === "/admin/village-profile") {
+      return pathname === href;
+    }
+    return pathname === href || pathname.startsWith(`${href}/`);
+  }
+
+  function renderMenu(navItems: typeof items) {
+    return (
+      <SidebarMenu>
+        {navItems.map((item) => (
+          <SidebarMenuItem key={item.href}>
+            <SidebarMenuButton
+              asChild
+              isActive={isItemActive(item.href)}
+              tooltip={item.title}
+            >
+              <Link href={item.href}>
+                <item.icon aria-hidden="true" />
+                <span>{item.title}</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        ))}
+      </SidebarMenu>
+    );
+  }
 
   async function handleLogout() {
     if (isLoggingOut) return;
@@ -72,32 +102,12 @@ export function AppSidebar({ user }: AppSidebarProps) {
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel>Manajemen Konten</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {items.map((item) => {
-                const isActive =
-                  item.href === "/admin"
-                    ? pathname === "/admin"
-                    : pathname === item.href ||
-                      pathname.startsWith(`${item.href}/`);
+          <SidebarGroupContent>{renderMenu(mainItems)}</SidebarGroupContent>
+        </SidebarGroup>
 
-                return (
-                  <SidebarMenuItem key={item.href}>
-                    <SidebarMenuButton
-                      asChild
-                      isActive={isActive}
-                      tooltip={item.title}
-                    >
-                      <Link href={item.href}>
-                        <item.icon aria-hidden="true" />
-                        <span>{item.title}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
-            </SidebarMenu>
-          </SidebarGroupContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>Profil Desa</SidebarGroupLabel>
+          <SidebarGroupContent>{renderMenu(villageItems)}</SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
 

@@ -7,15 +7,23 @@ import {
   CONTENT_COVER_PUBLIC_ID_PREFIX,
   isContentCoverCloudinaryId,
   isMemberPhotoCloudinaryId,
-  PAGE_BACKGROUND_PUBLIC_ID_PREFIX,
   isPageBackgroundCloudinaryId,
+  isVillageAssetCloudinaryId,
+  PAGE_BACKGROUND_PUBLIC_ID_PREFIX,
   MEMBER_PHOTO_PUBLIC_ID_PREFIX,
+  VILLAGE_ASSET_PUBLIC_ID_PREFIX,
+  type VillageAssetType,
 } from "@/lib/media";
 
 const UPLOAD_FOLDER = "kkn-sukamenak-120";
 const MEMBER_PHOTO_FOLDER = `${UPLOAD_FOLDER}/team`;
 const CONTENT_COVER_FOLDER = `${UPLOAD_FOLDER}/covers`;
 const PAGE_BACKGROUND_FOLDER = `${UPLOAD_FOLDER}/page-backgrounds`;
+const VILLAGE_ASSET_FOLDERS: Record<VillageAssetType, string> = {
+  cover: `${UPLOAD_FOLDER}/village/covers`,
+  potential: `${UPLOAD_FOLDER}/village/potentials`,
+  "map-point": `${UPLOAD_FOLDER}/village/map-points`,
+};
 
 type CloudinaryConfig = {
   cloudName: string;
@@ -54,6 +62,11 @@ export type ContentCoverUploadSignature = UploadSignature & {
 };
 
 export type PageBackgroundUploadSignature = UploadSignature & {
+  publicId: string;
+  resourceType: "image";
+};
+
+export type VillageAssetUploadSignature = UploadSignature & {
   publicId: string;
   resourceType: "image";
 };
@@ -156,6 +169,39 @@ export function createPageBackgroundUploadSignature():
     publicId,
     resourceType: "image",
   };
+}
+
+export function createVillageAssetUploadSignature(
+  asset: VillageAssetType,
+): VillageAssetUploadSignature | null {
+  const config = getCloudinaryConfig();
+  if (!config) return null;
+
+  const timestamp = Math.round(Date.now() / 1000);
+  const folder = VILLAGE_ASSET_FOLDERS[asset];
+  const publicId = `${VILLAGE_ASSET_PUBLIC_ID_PREFIX[asset]}${randomUUID()}`;
+  const signature = cloudinary.utils.api_sign_request(
+    { timestamp, folder, public_id: publicId },
+    config.apiSecret,
+  );
+
+  return {
+    signature,
+    timestamp,
+    apiKey: config.apiKey,
+    cloudName: config.cloudName,
+    folder,
+    publicId,
+    resourceType: "image",
+  };
+}
+
+export async function deleteVillageAsset(publicId: string): Promise<void> {
+  if (!isVillageAssetCloudinaryId(publicId)) {
+    throw new Error("ID aset desa tidak valid.");
+  }
+
+  await deleteCloudinaryImage(publicId, "Cloudinary gagal menghapus aset desa.");
 }
 
 export async function deleteMemberPhotoAsset(publicId: string): Promise<void> {

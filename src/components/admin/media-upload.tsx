@@ -29,7 +29,10 @@ type MediaUploadProps = {
     | "/api/upload/member-photo"
     | "/api/upload/page-background"
     | "/api/upload/content-cover?type=program"
-    | "/api/upload/content-cover?type=activity";
+    | "/api/upload/content-cover?type=activity"
+    | "/api/upload/village?asset=cover"
+    | "/api/upload/village?asset=potential"
+    | "/api/upload/village?asset=map-point";
   imageOnly?: boolean;
   imageOnlyLabel?: string;
   onUploadingChange?: (uploading: boolean) => void;

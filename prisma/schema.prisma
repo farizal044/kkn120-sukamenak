@@ -140,3 +140,188 @@ model PageAppearance {
   createdAt              DateTime @default(now())
   updatedAt              DateTime @updatedAt
 }
+
+// --- PROFIL DESA ---
+// Modul mandiri agar dapat digunakan ulang pada fork website profil desa.
+// Satu instalasi mewakili satu desa. Semua konten anak memiliki `published`
+// untuk kontrol visibilitas publik.
+model VillageProfile {
+  id                String   @id @default("main")
+  name              String
+  tagline           String?
+  summary           String   @db.Text
+  history           String?  @db.Text
+  vision            String?  @db.Text
+  mission           String[] @default([])
+  address           String?
+  phone             String?
+  email             String?
+  instagramUrl      String?
+  facebookUrl       String?
+  youtubeUrl        String?
+  areaHectare       Float?
+  population        Int?
+  households        Int?
+  hamlets           String[] @default([])
+  rwCount           Int?
+  rtCount           Int?
+  boundaryNorth     String?
+  boundaryEast      String?
+  boundarySouth     String?
+  boundaryWest      String?
+  latitude          Float?
+  longitude         Float?
+  defaultZoom       Int      @default(13)
+  coverUrl          String?
+  coverCloudinaryId String?
+  sourceNotes       String?  @db.Text
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  sections     VillageSection[]
+  statistics   VillageStatistic[]
+  potentials   VillagePotential[]
+  farmerGroups VillageFarmerGroup[]
+  mapPoints    VillageMapPoint[]
+  sources      VillageSource[]
+}
+
+model VillageSection {
+  id        String         @id @default(cuid())
+  profileId String         @default("main")
+  profile   VillageProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  title     String
+  content   String         @db.Text
+  order     Int            @default(0)
+  published Boolean        @default(true)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@index([profileId, order])
+}
+
+model VillageStatistic {
+  id        String                   @id @default(cuid())
+  profileId String                   @default("main")
+  profile   VillageProfile           @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  label     String
+  value     String
+  unit      String?
+  category  VillageStatisticCategory @default(UMUM)
+  order     Int                      @default(0)
+  published Boolean                  @default(true)
+  createdAt DateTime                 @default(now())
+  updatedAt DateTime                 @updatedAt
+
+  @@index([profileId, order])
+}
+
+enum VillageStatisticCategory {
+  UMUM
+  KEPENDUDUKAN
+  WILAYAH
+  PERTANIAN
+  EKONOMI
+  SARANA
+}
+
+model VillagePotential {
+  id                String                   @id @default(cuid())
+  profileId         String                   @default("main")
+  profile           VillageProfile           @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  title             String
+  category          VillagePotentialCategory
+  description       String                   @db.Text
+  commodities       String[]                 @default([])
+  landAreaHectare   Float?
+  farmerCount       Int?
+  annualProduction  Float?
+  productionUnit    String?
+  imageUrl          String?
+  imageCloudinaryId String?
+  order             Int                      @default(0)
+  published         Boolean                  @default(true)
+  createdAt         DateTime                 @default(now())
+  updatedAt         DateTime                 @updatedAt
+
+  @@index([profileId, category, order])
+}
+
+enum VillagePotentialCategory {
+  PERTANIAN
+  PERKEBUNAN
+  PETERNAKAN
+  PERIKANAN
+  UMKM
+  WISATA
+  SUMBER_DAYA_ALAM
+  LAINNYA
+}
+
+model VillageFarmerGroup {
+  id              String         @id @default(cuid())
+  profileId       String         @default("main")
+  profile         VillageProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  name            String
+  leader          String?
+  memberCount     Int?
+  commodities     String[]       @default([])
+  landAreaHectare Float?
+  address         String?
+  phone           String?
+  latitude        Float?
+  longitude       Float?
+  order           Int            @default(0)
+  published       Boolean        @default(true)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([profileId, order])
+}
+
+model VillageMapPoint {
+  id                String             @id @default(cuid())
+  profileId         String             @default("main")
+  profile           VillageProfile     @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  name              String
+  category          VillageMapCategory
+  description       String?            @db.Text
+  address           String?
+  latitude          Float
+  longitude         Float
+  imageUrl          String?
+  imageCloudinaryId String?
+  order             Int                @default(0)
+  published         Boolean            @default(true)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  @@index([profileId, category, order])
+}
+
+enum VillageMapCategory {
+  KANTOR_DESA
+  PENDIDIKAN
+  KESEHATAN
+  IBADAH
+  PERTANIAN
+  UMKM
+  WISATA
+  SARANA_UMUM
+  LAINNYA
+}
+
+model VillageSource {
+  id          String         @id @default(cuid())
+  profileId   String         @default("main")
+  profile     VillageProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  title       String
+  url         String
+  publishedAt String?
+  order       Int            @default(0)
+  published   Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([profileId, order])
+}

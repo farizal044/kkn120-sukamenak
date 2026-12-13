@@ -461,8 +461,10 @@ test("TC-P4-09 — Profil desa menampilkan data bersumber; profil KKN & kontak E
   await expectContains(kkn, "Konten profil KKN belum tersedia", "profil KKN");
 
   const desa = await getHtml("/profil-desa");
-  await expectContains(desa, "188,675 ha", "profil desa");
-  await expectContains(desa, "4 dusun, 13 RW, 27 RT", "profil desa");
+  await expectContains(desa, "Luas Wilayah", "profil desa");
+  await expectContains(desa, "188,675", "profil desa");
+  await expectContains(desa, "13 RW", "profil desa");
+  await expectContains(desa, "27 RT", "profil desa");
   await expectContains(desa, "Potensi Desa Sukamenak", "profil desa");
   await expectContains(desa, "diterbitkan pada Maret 2013", "profil desa");
   await expectAbsent(desa, "Konten profil desa belum tersedia", "profil desa");

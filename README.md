@@ -77,3 +77,20 @@ menu from **Tampilan Halaman**. Managed Cloudinary asset IDs are saved with
 their records, and replacing or deleting a managed image cleans up the old
 asset when Cloudinary is available. Apply pending database migrations before
 deploying schema changes.
+
+## Profil Desa
+
+The village profile is a database-driven module with an interactive
+OpenStreetMap map, statistics, narrative sections, agricultural potentials,
+farmer groups, and cited data sources. It is managed from the **Profil Desa**
+group in the admin sidebar and published at `/profil-desa`.
+
+To apply the additive migration and load the initial historical data:
+
+```bash
+npm run db:deploy
+npm run db:seed:village
+```
+
+See [`docs/FORK_VILLAGE_PROFILE.md`](docs/FORK_VILLAGE_PROFILE.md) for the data
+model, security rules, upload prefixes, and a fork checklist for other villages.

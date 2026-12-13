@@ -4,7 +4,10 @@ import {
   CalendarDays,
   FolderKanban,
   Images,
+  MapPin,
+  Sprout,
   UserRound,
+  UsersRound,
   type LucideIcon,
 } from "lucide-react";
 
@@ -34,11 +37,22 @@ type StatItem = {
 
 export default async function AdminDashboardPage() {
   const session = await auth();
-  const [programs, activities, media, members] = await Promise.all([
+  const [
+    programs,
+    activities,
+    media,
+    members,
+    villagePotentials,
+    villageMapPoints,
+    villageFarmerGroups,
+  ] = await Promise.all([
     prisma.program.count(),
     prisma.activity.count(),
     prisma.mediaItem.count(),
     prisma.member.count(),
+    prisma.villagePotential.count(),
+    prisma.villageMapPoint.count(),
+    prisma.villageFarmerGroup.count(),
   ]);
 
   const stats: StatItem[] = [
@@ -65,6 +79,24 @@ export default async function AdminDashboardPage() {
       value: members,
       icon: UserRound,
       description: "Total anggota tim terdaftar",
+    },
+    {
+      label: "Potensi Desa",
+      value: villagePotentials,
+      icon: Sprout,
+      description: "Total potensi desa terdaftar",
+    },
+    {
+      label: "Titik Peta",
+      value: villageMapPoints,
+      icon: MapPin,
+      description: "Total lokasi pada peta desa",
+    },
+    {
+      label: "Kelompok Tani",
+      value: villageFarmerGroups,
+      icon: UsersRound,
+      description: "Total kelompok tani terdaftar",
     },
   ];
 

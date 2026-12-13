@@ -15,10 +15,10 @@ import {
 import { Reveal } from "@/components/motion/reveal";
 import { MediaGallery } from "@/components/public/media-gallery";
 import { ProgramCard } from "@/components/public/program-card";
+import { VillagePotentialCard } from "@/components/public/village/village-potential-card";
 import { EmptyState } from "@/components/shared/empty-state";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { Button } from "@/components/ui/button";
-import { villageProfile } from "@/content/profile";
 import { siteConfig } from "@/content/site";
 import { PUBLIC_PAGE_APPEARANCES } from "@/content/page-appearance";
 import { SECTOR_LABELS } from "@/lib/constants";
@@ -29,6 +29,10 @@ import {
   getPublicPageAppearance,
   getProgramSectorCounts,
 } from "@/server/queries/public";
+import {
+  getLatestVillagePotentials,
+  getVillageProfile,
+} from "@/server/queries/village";
 
 export const dynamic = "force-dynamic";
 
@@ -48,11 +52,20 @@ const SECTOR_CARDS = [
 ];
 
 export default async function HomePage() {
-  const [programs, sectorGroups, media, pageAppearance] = await Promise.all([
+  const [
+    programs,
+    sectorGroups,
+    media,
+    pageAppearance,
+    village,
+    latestPotentials,
+  ] = await Promise.all([
     getLatestPrograms(3),
     getProgramSectorCounts(),
     getLatestApprovedMedia(6),
     getPublicPageAppearance("home"),
+    getVillageProfile(),
+    getLatestVillagePotentials(3),
   ]);
 
   const counts = new Map(
@@ -136,13 +149,19 @@ export default async function HomePage() {
         <Reveal>
           <SectionHeading
             eyebrow="Tentang"
-            title="Ringkasan Desa Sukamenak"
-            description="Gambaran singkat mengenai lokasi dan masyarakat sasaran program KKN."
+            title={village?.name ? `Ringkasan ${village.name}` : "Ringkasan Desa"}
+            description={
+              village?.tagline ??
+              "Gambaran singkat mengenai lokasi dan masyarakat sasaran program KKN."
+            }
           />
         </Reveal>
         <Reveal delay={0.05} className="mt-8">
           <div className="rounded-xl border bg-bg-secondary p-6 text-sm leading-relaxed text-text-muted sm:p-8 sm:text-base">
-            <p>{villageProfile.summary}</p>
+            <p>
+              {village?.summary ??
+                "Informasi profil desa akan tampil setelah admin melengkapi datanya melalui panel admin."}
+            </p>
             <Link
               href="/profil-desa"
               className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-brand-copper underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-copper focus-visible:ring-offset-2"
@@ -152,6 +171,37 @@ export default async function HomePage() {
             </Link>
           </div>
         </Reveal>
+
+        {latestPotentials.length > 0 ? (
+          <div className="mt-12">
+            <Reveal>
+              <SectionHeading
+                eyebrow="Potensi"
+                title="Potensi Unggulan Desa"
+                description="Sektor dan komoditas yang menjadi kekuatan desa."
+                action={
+                  <Button asChild variant="outline">
+                    <Link href="/profil-desa#profil-potensi">
+                      Lihat semua
+                      <ArrowRight aria-hidden="true" />
+                    </Link>
+                  </Button>
+                }
+              />
+            </Reveal>
+            <div className="mt-8 grid auto-rows-fr gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {latestPotentials.map((potential, index) => (
+                <Reveal
+                  key={potential.id}
+                  delay={index * 0.05}
+                  className="h-full"
+                >
+                  <VillagePotentialCard potential={potential} />
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        ) : null}
       </section>
 
       <section className="bg-bg-secondary">

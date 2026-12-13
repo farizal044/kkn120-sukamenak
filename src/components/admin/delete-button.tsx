@@ -22,6 +22,7 @@ type DeleteButtonProps = {
   label: string;
   action: (id: string) => Promise<ActionResult>;
   description?: string;
+  withLabel?: boolean;
 };
 
 export function DeleteButton({
@@ -29,6 +30,7 @@ export function DeleteButton({
   label,
   action,
   description,
+  withLabel = false,
 }: DeleteButtonProps) {
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
@@ -65,11 +67,15 @@ export function DeleteButton({
       <DialogTrigger asChild>
         <Button
           type="button"
-          variant="ghost"
-          size="icon"
+          variant={withLabel ? "destructive" : "ghost"}
+          size={withLabel ? "default" : "icon"}
           aria-label={`Hapus ${label}`}
         >
-          <Trash2 className="text-destructive" aria-hidden="true" />
+          <Trash2
+            className={withLabel ? undefined : "text-destructive"}
+            aria-hidden="true"
+          />
+          {withLabel ? "Hapus Profil Desa" : null}
         </Button>
       </DialogTrigger>
       <DialogContent>

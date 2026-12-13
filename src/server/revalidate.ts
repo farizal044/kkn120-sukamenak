@@ -8,7 +8,8 @@ type ContentEntity =
   | "media"
   | "member"
   | "user"
-  | "page";
+  | "page"
+  | "village";
 
 type RevalidateOptions = {
   slug?: string;
@@ -80,6 +81,16 @@ export function revalidateContent(
         revalidatePath(page.href);
       }
       revalidatePath("/admin/pages");
+      break;
+    case "village":
+      revalidatePath("/profil-desa");
+      revalidatePath("/admin/village-profile");
+      revalidatePath("/admin/village-profile/statistics");
+      revalidatePath("/admin/village-profile/sections");
+      revalidatePath("/admin/village-profile/potentials");
+      revalidatePath("/admin/village-profile/farmer-groups");
+      revalidatePath("/admin/village-profile/map-points");
+      revalidatePath("/admin/village-profile/sources");
       break;
   }
 }
