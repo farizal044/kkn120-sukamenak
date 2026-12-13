@@ -34,7 +34,7 @@ export function ProgramFilter({ programs, initialSector = "ALL" }: ProgramFilter
   return (
     <div className="space-y-8">
       <div
-        className="flex flex-wrap gap-2"
+        className="flex flex-wrap justify-center gap-2"
         role="group"
         aria-label="Filter kategori program"
       >
