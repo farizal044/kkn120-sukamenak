@@ -8,7 +8,7 @@ export const siteConfig = {
   university: "Universitas Siliwangi",
   village: "Desa Sukamenak",
   description:
-    "Website profil dan portofolio KKN Sukamenak 120 Universitas Siliwangi: program kerja, kegiatan, hasil, dan dokumentasi.",
+    "Website profil dan portofolio KKN 120 Sukamenak Universitas Siliwangi periode 1 tahun 2026",
 };
 
 export type PublicNavItem = {
