@@ -17,6 +17,21 @@ export function getAdminPrograms() {
   });
 }
 
+export function getAdminTimelinePrograms() {
+  return prisma.program.findMany({
+    orderBy: [{ plannedDate: "asc" }, { name: "asc" }],
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      sector: true,
+      status: true,
+      plannedDate: true,
+      updatedAt: true,
+    },
+  });
+}
+
 export function getProgramById(id: string) {
   return prisma.program.findUnique({ where: { id } });
 }

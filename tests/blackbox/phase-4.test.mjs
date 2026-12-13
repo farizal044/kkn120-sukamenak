@@ -25,6 +25,7 @@ const PREFIX = `E2E P4 ${STAMP}`;
 
 const PROGRAM_NAME = `${PREFIX} Program Kesehatan`;
 const PROGRAM_SLUG = `e2e-p4-${STAMP}-program-kesehatan`;
+const TIMELINE_PROGRAM_TWO = `${PREFIX} Program Timeline Kedua`;
 const ADDITIONAL_PROGRAM_NAME = `${PREFIX} Program Tambahan`;
 const INCIDENTAL_PROGRAM_NAME = `${PREFIX} Program Insidental`;
 const ACTIVITY_ONE = `${PREFIX} Penyuluhan Gizi`;
@@ -120,6 +121,16 @@ before(async () => {
 
   await prisma.program.createMany({
     data: [
+      {
+        slug: `e2e-p4-${STAMP}-program-timeline-kedua`,
+        name: TIMELINE_PROGRAM_TWO,
+        sector: "PENDIDIKAN_KESENIAN_OLAHRAGA",
+        description: "Program kedua untuk pengujian urutan timeline.",
+        objectives: ["Mendukung pembelajaran masyarakat"],
+        targetAudience: ["Masyarakat Desa Sukamenak"],
+        status: "COMPLETED",
+        plannedDate: new Date("2026-03-01"),
+      },
       {
         slug: `e2e-p4-${STAMP}-program-tambahan`,
         name: ADDITIONAL_PROGRAM_NAME,
@@ -351,7 +362,7 @@ test("TC-P4-04 — Detail program: tujuan, sasaran, kegiatan, hasil verified, me
   await expectAbsent(missingHtml, "Deskripsi Program", "slug tidak ditemukan");
 });
 
-test("TC-P4-05 — Kegiatan & timeline: urutan dan pengelompokan bulan", async () => {
+test("TC-P4-05 — Timeline mengikuti tanggal dan status program kerja", async () => {
   const kegiatan = await getHtml("/kegiatan");
   await expectContains(kegiatan, ACTIVITY_ONE, "kegiatan");
   await expectContains(kegiatan, ACTIVITY_TWO, "kegiatan");
@@ -362,11 +373,18 @@ test("TC-P4-05 — Kegiatan & timeline: urutan dan pengelompokan bulan", async (
   );
 
   const timeline = await getHtml("/timeline");
+  await expectContains(timeline, PROGRAM_NAME, "timeline");
+  await expectContains(timeline, TIMELINE_PROGRAM_TWO, "timeline");
+  await expectContains(timeline, "Sedang Berjalan", "status timeline");
+  await expectContains(timeline, "Selesai", "status timeline");
+  await expectAbsent(timeline, ACTIVITY_ONE, "timeline");
+  await expectAbsent(timeline, ACTIVITY_TWO, "timeline");
+  await expectAbsent(timeline, ADDITIONAL_PROGRAM_NAME, "program tanpa tanggal");
   await expectContains(timeline, "Februari 2026", "timeline");
   await expectContains(timeline, "Maret 2026", "timeline");
   assert.ok(
-    timeline.indexOf("Februari 2026") < timeline.indexOf("Maret 2026"),
-    "Kelompok timeline tidak urut kronologis",
+    timeline.indexOf(PROGRAM_NAME) < timeline.indexOf(TIMELINE_PROGRAM_TWO),
+    "Program timeline tidak urut kronologis berdasarkan tanggal",
   );
 });
 
@@ -480,7 +498,7 @@ test("TC-P4-11 — Metadata judul per halaman", async () => {
 
 test("TC-P4-12 — Responsif 360/768/1440 tanpa overflow horizontal + menu seluler", async () => {
   const widths = [360, 768, 1440];
-  const routes = ["/", "/program-kerja", "/dokumentasi"];
+  const routes = ["/", "/program-kerja", "/dokumentasi", "/timeline"];
 
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 });
@@ -516,6 +534,7 @@ test("TC-P4-13 — Perubahan admin langsung tampil di publik (revalidatePath)", 
   );
   await page.getByPlaceholder("Tujuan 1").fill("Menguji revalidasi halaman publik");
   await page.getByPlaceholder("Sasaran 1").fill("Pengunjung website");
+  await page.locator('input[type="date"]').fill("2026-04-01");
   await page.getByRole("button", { name: "Simpan Program" }).click();
   await page
     .getByText("Program kerja berhasil dibuat.", { exact: true })
@@ -525,7 +544,7 @@ test("TC-P4-13 — Perubahan admin langsung tampil di publik (revalidatePath)", 
 
   const created = await prisma.program.findFirst({
     where: { name: REVALIDATE_NAME },
-    select: { slug: true },
+    select: { id: true, slug: true },
   });
   assert.ok(created, "Program baru tidak tersimpan");
 
@@ -533,7 +552,29 @@ test("TC-P4-13 — Perubahan admin langsung tampil di publik (revalidatePath)", 
   await expectContains(list, REVALIDATE_NAME, "daftar publik");
   const detail = await getHtml(`/program-kerja/${created.slug}`);
   await expectContains(detail, REVALIDATE_NAME, "detail publik");
+  const timeline = await getHtml("/timeline");
+  await expectContains(timeline, REVALIDATE_NAME, "timeline setelah tambah program");
 
+  await page.goto(`${baseUrl}/admin/programs`);
+  await page.getByRole("link", { name: `Edit ${REVALIDATE_NAME}` }).click();
+  await page.getByRole("combobox", { name: "Status" }).click();
+  await page.getByRole("option", { name: "Selesai", exact: true }).click();
+  await page.locator('input[type="date"]').fill("2026-05-01");
+  await page.getByRole("button", { name: "Simpan Perubahan" }).click();
+  await page
+    .getByText("Program kerja berhasil diperbarui.", { exact: true })
+    .first()
+    .waitFor({ timeout: 20000 });
+  await page.waitForURL("**/admin/programs");
+
+  await page.goto(`${baseUrl}/timeline`);
+  const updatedTimelineEntry = page
+    .locator("article")
+    .filter({ hasText: REVALIDATE_NAME });
+  await updatedTimelineEntry.getByText("Selesai", { exact: true }).waitFor();
+  await updatedTimelineEntry.getByText("1 Mei 2026", { exact: true }).waitFor();
+
+  await page.goto(`${baseUrl}/admin/programs`);
   await page.getByRole("button", { name: `Hapus ${REVALIDATE_NAME}` }).click();
   const dialog = page.getByRole("dialog");
   await dialog.waitFor();
@@ -546,6 +587,12 @@ test("TC-P4-13 — Perubahan admin langsung tampil di publik (revalidatePath)", 
 
   const afterDelete = await getHtml("/program-kerja");
   await expectAbsent(afterDelete, REVALIDATE_NAME, "daftar publik setelah hapus");
+  const timelineAfterDelete = await getHtml("/timeline");
+  await expectAbsent(
+    timelineAfterDelete,
+    REVALIDATE_NAME,
+    "timeline setelah hapus program",
+  );
   const deleted = await prisma.program.findFirst({
     where: { name: REVALIDATE_NAME },
   });

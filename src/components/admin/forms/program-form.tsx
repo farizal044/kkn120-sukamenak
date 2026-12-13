@@ -59,9 +59,15 @@ type ProgramFormProps = {
   mode: "create" | "edit";
   programId?: string;
   defaultValues?: ProgramFormValues;
+  returnPath?: string;
 };
 
-export function ProgramForm({ mode, programId, defaultValues }: ProgramFormProps) {
+export function ProgramForm({
+  mode,
+  programId,
+  defaultValues,
+  returnPath = "/admin/programs",
+}: ProgramFormProps) {
   const router = useRouter();
   const [isSaving, setIsSaving] = useState(false);
   const [isCoverUploading, setIsCoverUploading] = useState(false);
@@ -109,7 +115,7 @@ export function ProgramForm({ mode, programId, defaultValues }: ProgramFormProps
         toast.success(result.message);
       }
       startNavigationFeedback();
-      router.push("/admin/programs");
+      router.push(returnPath);
     } catch {
       toast.error("Gagal menyimpan program kerja. Silakan coba lagi.");
     } finally {
@@ -380,7 +386,7 @@ export function ProgramForm({ mode, programId, defaultValues }: ProgramFormProps
 
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button type="button" variant="outline" asChild>
-            <Link href="/admin/programs">Batal</Link>
+            <Link href={returnPath}>Batal</Link>
           </Button>
           <Button type="submit" disabled={isSaving || isCoverUploading}>
             {isSaving || isCoverUploading ? (

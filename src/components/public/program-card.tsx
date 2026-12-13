@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { ProgramStatus, Sector } from "@prisma/client";
-import { ArrowUpRight, CalendarDays } from "lucide-react";
+import { ArrowUpRight, CalendarDays, FolderKanban } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -36,8 +36,8 @@ export function ProgramCard({ program, className }: ProgramCardProps) {
       )}
     >
       <Card className="flex h-full flex-col shadow-sm transition-shadow duration-300 group-hover:shadow-md">
-        {program.coverUrl ? (
-          <div className="relative aspect-[16/9] overflow-hidden rounded-t-xl bg-bg-secondary">
+        <div className="relative aspect-[16/9] overflow-hidden rounded-t-xl bg-bg-secondary">
+          {program.coverUrl ? (
             <Image
               src={program.coverUrl}
               alt={`Foto sampul program ${program.name}`}
@@ -45,10 +45,17 @@ export function ProgramCard({ program, className }: ProgramCardProps) {
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
               className="object-cover transition-transform duration-500 group-hover:scale-105"
             />
-          </div>
-        ) : null}
-        <CardContent className="flex h-full flex-col gap-4 p-5 sm:p-6">
-          <div className="flex flex-wrap items-center gap-2">
+          ) : (
+            <div
+              className="flex h-full items-center justify-center text-brand-slate/45"
+              aria-hidden="true"
+            >
+              <FolderKanban className="size-9" />
+            </div>
+          )}
+        </div>
+        <CardContent className="flex flex-1 flex-col gap-3 p-5">
+          <div className="flex min-h-7 flex-wrap items-center gap-2">
             <Badge variant="outline" className="border-brand-copper/30 bg-brand-copper/10 text-[#8a5f40]">
               {SECTOR_LABELS[program.sector]}
             </Badge>
@@ -58,7 +65,7 @@ export function ProgramCard({ program, className }: ProgramCardProps) {
           </div>
 
           <div className="space-y-2">
-            <h3 className="font-heading text-xl leading-snug text-text-main">
+            <h3 className="line-clamp-2 min-h-[3.5rem] font-heading text-xl leading-snug text-text-main">
               {program.name}
             </h3>
             <p className="line-clamp-3 text-sm leading-relaxed text-text-muted">

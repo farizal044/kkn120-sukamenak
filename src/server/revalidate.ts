@@ -21,11 +21,13 @@ export function revalidateContent(
   switch (entity) {
     case "program":
       revalidatePath("/program-kerja");
+      revalidatePath("/timeline");
       if (options.slug) revalidatePath(`/program-kerja/${options.slug}`);
       if (options.previousSlug) {
         revalidatePath(`/program-kerja/${options.previousSlug}`);
       }
       revalidatePath("/admin/programs");
+      revalidatePath("/admin/timeline");
       break;
     case "activity":
       revalidatePath("/kegiatan");
@@ -33,7 +35,6 @@ export function revalidateContent(
       if (options.previousSlug) {
         revalidatePath(`/kegiatan/${options.previousSlug}`);
       }
-      revalidatePath("/timeline");
       for (const slug of options.programSlugs ?? []) {
         revalidatePath(`/program-kerja/${slug}`);
       }

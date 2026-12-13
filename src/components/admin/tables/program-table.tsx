@@ -23,75 +23,87 @@ export type ProgramRow = {
   updatedAt: Date;
 };
 
-const columns: ColumnDef<ProgramRow>[] = [
-  {
-    accessorKey: "name",
-    header: "Nama Program",
-    cell: ({ row }) => (
-      <div className="min-w-[180px]">
-        <p className="font-medium text-text-main">{row.original.name}</p>
-        <p className="text-xs text-text-muted">/{row.original.slug}</p>
-      </div>
-    ),
-  },
-  {
-    accessorKey: "sector",
-    header: "Sektor",
-    cell: ({ row }) => (
-      <span className="text-sm text-text-muted">
-        {SECTOR_LABELS[row.original.sector]}
-      </span>
-    ),
-  },
-  {
-    accessorKey: "status",
-    header: "Status",
-    cell: ({ row }) => {
-      const meta = PROGRAM_STATUS_META[row.original.status];
-      return (
-        <Badge variant="outline" className={meta.className}>
-          {meta.label}
-        </Badge>
-      );
+function getColumns(managementPath: string): ColumnDef<ProgramRow>[] {
+  return [
+    {
+      accessorKey: "name",
+      header: "Nama Program",
+      cell: ({ row }) => (
+        <div className="min-w-[180px]">
+          <p className="font-medium text-text-main">{row.original.name}</p>
+          <p className="text-xs text-text-muted">/{row.original.slug}</p>
+        </div>
+      ),
     },
-  },
-  {
-    accessorKey: "plannedDate",
-    header: "Tanggal Rencana",
-    cell: ({ row }) => (
-      <span className="text-sm text-text-muted">
-        {formatDate(row.original.plannedDate)}
-      </span>
-    ),
-  },
-  {
-    id: "actions",
-    header: () => <span className="sr-only">Aksi</span>,
-    cell: ({ row }) => (
-      <div className="flex justify-end gap-1">
-        <Button asChild variant="ghost" size="icon">
-          <Link
-            href={`/admin/programs/${row.original.id}/edit`}
-            aria-label={`Edit ${row.original.name}`}
-          >
-            <Pencil aria-hidden="true" />
-          </Link>
-        </Button>
-        <DeleteButton
-          id={row.original.id}
-          label={row.original.name}
-          action={deleteProgram}
-          description="Program yang dihapus juga akan dilepas dari kegiatan dan media terkait."
-        />
-      </div>
-    ),
-  },
-];
+    {
+      accessorKey: "sector",
+      header: "Sektor",
+      cell: ({ row }) => (
+        <span className="text-sm text-text-muted">
+          {SECTOR_LABELS[row.original.sector]}
+        </span>
+      ),
+    },
+    {
+      accessorKey: "status",
+      header: "Status",
+      cell: ({ row }) => {
+        const meta = PROGRAM_STATUS_META[row.original.status];
+        return (
+          <Badge variant="outline" className={meta.className}>
+            {meta.label}
+          </Badge>
+        );
+      },
+    },
+    {
+      accessorKey: "plannedDate",
+      header: "Tanggal Rencana",
+      cell: ({ row }) => (
+        <span className="text-sm text-text-muted">
+          {formatDate(row.original.plannedDate)}
+        </span>
+      ),
+    },
+    {
+      id: "actions",
+      header: () => <span className="sr-only">Aksi</span>,
+      cell: ({ row }) => (
+        <div className="flex justify-end gap-1">
+          <Button asChild variant="ghost" size="icon">
+            <Link
+              href={`${managementPath}/${row.original.id}/edit`}
+              aria-label={`Edit ${row.original.name}`}
+            >
+              <Pencil aria-hidden="true" />
+            </Link>
+          </Button>
+          <DeleteButton
+            id={row.original.id}
+            label={row.original.name}
+            action={deleteProgram}
+            description={
+              managementPath === "/admin/timeline"
+                ? "Program yang dihapus dari sini akan dihapus sepenuhnya dari seluruh website, bukan hanya dari timeline."
+                : "Program yang dihapus juga akan dilepas dari kegiatan dan media terkait."
+            }
+          />
+        </div>
+      ),
+    },
+  ];
+}
 
-export function ProgramTable({ data }: { data: ProgramRow[] }) {
+export function ProgramTable({
+  data,
+  managementPath = "/admin/programs",
+}: {
+  data: ProgramRow[];
+  managementPath?: string;
+}) {
   return (
     <DataTable
-      columns={columns}
+      columns={getColumns(managementPath)}
       data={data}
       searchPlaceholder="Cari nama program..."
       emptyMessage="Belum ada program kerja. Tambahkan program pertama."

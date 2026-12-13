@@ -133,6 +133,8 @@ test("TC-P3-01 — Semua rute admin/CRUD mengalihkan pengunjung tanpa login", as
     "/admin",
     "/admin/programs",
     "/admin/programs/new",
+    "/admin/timeline",
+    "/admin/timeline/new",
     "/admin/activities",
     "/admin/activities/new",
     "/admin/media",
@@ -257,6 +259,7 @@ test("TC-P3-03 — Lima halaman daftar admin tampil setelah login", async () => 
 
   const pages = [
     ["/admin/programs", "Tambah Program"],
+    ["/admin/timeline", "Tambah Program"],
     ["/admin/activities", "Tambah Kegiatan"],
     ["/admin/media", "Tambah Media"],
     ["/admin/members", "Tambah Anggota"],
@@ -284,12 +287,13 @@ test("TC-P3-04 — Validasi form program menampilkan pesan error", async () => {
 });
 
 test("TC-P3-05 — Buat program dengan dua tujuan & dua sasaran", async () => {
-  await page.goto(`${baseUrl}/admin/programs/new`);
+  await page.goto(`${baseUrl}/admin/timeline/new`);
   await page.getByRole("button", { name: "Pilih foto program" }).waitFor();
 
   await page.getByLabel("Nama Program").fill(data.program);
   await chooseOption("Kategori", "Tambahan");
   await chooseOption("Status", "Sedang Berjalan");
+  await page.locator('input[type="date"]').fill("2026-02-01");
   await page
     .getByLabel("Deskripsi", { exact: true })
     .fill("Deskripsi program kerja untuk pengujian blackbox fase tiga.");
@@ -305,29 +309,32 @@ test("TC-P3-05 — Buat program dengan dua tujuan & dua sasaran", async () => {
   await page.getByRole("button", { name: "Simpan Program" }).click();
 
   await waitForToast("Program kerja berhasil dibuat.");
-  await page.waitForURL("**/admin/programs");
+  await page.waitForURL("**/admin/timeline");
   assert.equal(await rowText(data.program), 1, "Program baru tidak muncul di tabel");
   await page.locator("table").getByText("Tambahan", { exact: true }).waitFor();
   await page.locator("table").getByText("Sedang Berjalan", { exact: true }).waitFor();
 });
 
 test("TC-P3-06 — Pencarian tabel dan edit program (slug ikut diperbarui)", async () => {
-  await page.goto(`${baseUrl}/admin/programs`);
+  await page.goto(`${baseUrl}/admin/timeline`);
   const search = page.getByLabel("Cari nama program...");
   await search.fill(data.program);
   await page.getByText(/1 data cocok/).waitFor();
   await search.fill("");
 
   await page.getByRole("link", { name: `Edit ${data.program}` }).click();
-  await page.getByRole("heading", { name: "Edit Program Kerja" }).waitFor();
+  await page.getByRole("heading", { name: "Edit Program Timeline" }).waitFor();
 
   await page.getByLabel("Nama Program").fill(data.programEdited);
+  await chooseOption("Status", "Selesai");
+  await page.locator('input[type="date"]').fill("2026-03-05");
   await page.getByRole("button", { name: "Simpan Perubahan" }).click();
 
   await waitForToast("Program kerja berhasil diperbarui.");
-  await page.waitForURL("**/admin/programs");
+  await page.waitForURL("**/admin/timeline");
   assert.equal(await rowText(data.programEdited), 1, "Nama program belum diperbarui");
   assert.equal(await rowText(data.program), 0, "Nama program lama masih tampil");
+  await page.locator("table").getByText("Selesai", { exact: true }).waitFor();
 });
 
 test("TC-P3-07 — Buat kegiatan dan kaitkan ke program", async () => {
@@ -541,7 +548,7 @@ test("TC-P3-14 — Hapus kegiatan, program, anggota, dan user lewat UI", async (
   await deleteRow(data.activityEdited, "Kegiatan berhasil dihapus.");
   assert.equal(await rowText(data.activityEdited), 0);
 
-  await page.goto(`${baseUrl}/admin/programs`);
+  await page.goto(`${baseUrl}/admin/timeline`);
   await deleteRow(data.programEdited, "Program kerja berhasil dihapus.");
   assert.equal(await rowText(data.programEdited), 0);
 

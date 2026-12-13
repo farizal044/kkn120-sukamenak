@@ -63,6 +63,22 @@ export function getPrograms() {
   });
 }
 
+export function getTimelinePrograms() {
+  return prisma.program.findMany({
+    where: { plannedDate: { not: null } },
+    orderBy: [{ plannedDate: "asc" }, { name: "asc" }],
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      sector: true,
+      status: true,
+      plannedDate: true,
+      description: true,
+    },
+  });
+}
+
 export function getProgramSectorCounts() {
   return prisma.program.groupBy({
     by: ["sector"],

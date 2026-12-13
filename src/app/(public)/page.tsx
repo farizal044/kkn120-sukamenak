@@ -217,9 +217,9 @@ export default async function HomePage() {
               description="Program kerja yang dipublikasikan admin akan tampil di sini."
             />
           ) : (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid auto-rows-fr gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {programs.map((program, index) => (
-                <Reveal key={program.id} delay={index * 0.05}>
+                <Reveal key={program.id} delay={index * 0.05} className="h-full">
                   <ProgramCard
                     program={{
                       id: program.id,

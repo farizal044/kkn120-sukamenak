@@ -211,6 +211,7 @@ src/app/
 │   ├── admin/
 │   │   ├── page.tsx          # Dashboard Statistik
 │   │   ├── programs/         # CRUD Program
+│   │   ├── timeline/         # Pengelolaan Timeline dari data Program
 │   │   ├── activities/       # CRUD Kegiatan
 │   │   ├── media/            # CRUD Galeri
 │   │   └── users/            # CRUD Admin (Super Admin only)
@@ -241,7 +242,7 @@ FR-16 (Autentikasi): Halaman /login dengan form email & password. Menggunakan Ne
 
 FR-17 (Layout Admin): Menggunakan sidebar shadcn/ui. Ada indikator halaman aktif.
 
-FR-18 (Data Table Admin): Setiap halaman CRUD (Program, Kegiatan, Media, Tim) wajib menggunakan shadcn/ui Data Table (dengan fitur search dan pagination).
+FR-18 (Data Table Admin): Setiap halaman CRUD (Program, Timeline, Kegiatan, Media, Tim) wajib menggunakan shadcn/ui Data Table (dengan fitur search dan pagination). Timeline mengelola data Program yang sama, bukan menyimpan tanggal dan status terpisah.
 
 FR-19 (Form CRUD):
 
@@ -253,7 +254,7 @@ Tampilkan Toast Notification (sukses/gagal) menggunakan shadcn/ui Sonner.
 
 FR-20 (Upload Media): Form input file. Saat file dipilih, panggil API /api/upload untuk mendapatkan signature Cloudinary, lalu upload langsung dari browser ke Cloudinary. Simpan URL ke database.
 
-FR-21 (Invalidasi Cache): Setelah Server Action berhasil (Create/Update/Delete), WAJIB memanggil revalidatePath() untuk halaman publik terkait.
+FR-21 (Invalidasi Cache): Setelah Server Action berhasil (Create/Update/Delete), WAJIB memanggil revalidatePath() untuk halaman publik terkait. Perubahan Program juga menginvalidasi halaman Timeline.
 
 7. Keamanan & Aturan Bisnis
 Proteksi Route: File middleware.ts wajib memproteksi semua rute /admin/* dan /api/* (kecuali /api/auth).
