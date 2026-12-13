@@ -45,6 +45,7 @@ export default async function EditActivityPage({
           category: activity.category,
           description: activity.description,
           location: activity.location ?? "",
+          socialMediaUrl: activity.socialMediaUrl ?? "",
           programIds: activity.programs.map((program) => program.id),
           coverUrl: activity.coverUrl ?? "",
           coverCloudinaryId: activity.coverCloudinaryId ?? "",

@@ -55,6 +55,7 @@ export default async function KegiatanPage() {
                     description: activity.description,
                     location: activity.location,
                     coverUrl: activity.coverUrl,
+                    socialMediaUrl: activity.socialMediaUrl,
                     programs: activity.programs,
                   }}
                 />

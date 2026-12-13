@@ -47,6 +47,7 @@ const emptyValues: ActivityFormValues = {
   category: "",
   description: "",
   location: "",
+  socialMediaUrl: "",
   programIds: [],
   coverUrl: "",
   coverCloudinaryId: "",
@@ -180,6 +181,28 @@ export function ActivityForm({
               <FormControl>
                 <Textarea rows={5} placeholder="Jelaskan kegiatan..." {...field} />
               </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="socialMediaUrl"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Link Instagram, YouTube, atau TikTok (opsional)</FormLabel>
+              <FormControl>
+                <Input
+                  type="url"
+                  placeholder="https://www.youtube.com/watch?v=..."
+                  {...field}
+                />
+              </FormControl>
+              <FormDescription>
+                Video atau postingan yang didukung akan bisa diputar di halaman
+                kegiatan. Tautan untuk membukanya di platform asli juga tersedia.
+              </FormDescription>
               <FormMessage />
             </FormItem>
           )}

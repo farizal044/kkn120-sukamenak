@@ -54,6 +54,7 @@ export async function createActivity(
       category: data.category,
       description: data.description,
       location: data.location || null,
+      socialMediaUrl: data.socialMediaUrl || null,
       coverUrl: data.coverUrl || null,
       coverCloudinaryId: data.coverCloudinaryId || null,
       programs: {
@@ -114,6 +115,7 @@ export async function updateActivity(
       category: data.category,
       description: data.description,
       location: data.location || null,
+      socialMediaUrl: data.socialMediaUrl || null,
       coverUrl: data.coverUrl || null,
       coverCloudinaryId: data.coverCloudinaryId || null,
       programs: {

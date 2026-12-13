@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { isSupportedSocialMediaUrl } from "@/lib/social-media";
 import { coverImageFields, validateCoverImage } from "@/lib/validations/cover-image";
 
 export const activitySchema = z.object({
@@ -29,6 +30,13 @@ export const activitySchema = z.object({
     .string()
     .trim()
     .max(150, "Lokasi maksimal 150 karakter")
+    .optional(),
+  socialMediaUrl: z
+    .string()
+    .trim()
+    .refine((value) => !value || isSupportedSocialMediaUrl(value), {
+      message: "Gunakan URL Instagram, YouTube, atau TikTok yang valid.",
+    })
     .optional(),
   programIds: z.array(z.string().min(1)),
   ...coverImageFields,

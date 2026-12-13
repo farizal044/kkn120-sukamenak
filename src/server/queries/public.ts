@@ -33,6 +33,7 @@ const activityListSelect = {
   description: true,
   location: true,
   coverUrl: true,
+  socialMediaUrl: true,
   programs: {
     select: { name: true, slug: true },
   },
@@ -104,6 +105,7 @@ export const getProgramBySlug = cache((slug: string) => {
           description: true,
           location: true,
           coverUrl: true,
+          socialMediaUrl: true,
         },
       },
       outcomes: {
@@ -151,6 +153,7 @@ export const getActivityBySlug = cache((slug: string) => {
       description: true,
       location: true,
       coverUrl: true,
+      socialMediaUrl: true,
       programs: {
         select: { id: true, name: true, slug: true, sector: true },
       },

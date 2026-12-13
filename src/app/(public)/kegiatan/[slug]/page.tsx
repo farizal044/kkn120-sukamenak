@@ -6,6 +6,7 @@ import { ArrowLeft, CalendarDays, MapPin, Target } from "lucide-react";
 import { MediaGallery } from "@/components/public/media-gallery";
 import { ContentDetailHero } from "@/components/public/content-detail-hero";
 import { PageHero } from "@/components/public/page-hero";
+import { SocialMediaEmbed } from "@/components/public/social-media-embed";
 import { Reveal } from "@/components/motion/reveal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -157,6 +158,15 @@ export default async function ActivityDetailPage({
             </div>
           </Reveal>
         </div>
+
+        {activity.socialMediaUrl ? (
+          <Reveal>
+            <SocialMediaEmbed
+              title={activity.title}
+              url={activity.socialMediaUrl}
+            />
+          </Reveal>
+        ) : null}
 
         {activity.outcomes.length > 0 ? (
           <section className="space-y-6">

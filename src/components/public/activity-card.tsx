@@ -1,9 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, CalendarDays, MapPin } from "lucide-react";
+import { ArrowRight, CalendarDays, ExternalLink, MapPin } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { getSocialMediaLinkDetails } from "@/lib/social-media";
 
 export type ActivityCardData = {
   id: string;
@@ -14,10 +15,16 @@ export type ActivityCardData = {
   description: string;
   location: string | null;
   coverUrl: string | null;
+  socialMediaUrl: string | null;
   programs: { name: string; slug: string }[];
 };
 
 export function ActivityCard({ activity }: { activity: ActivityCardData }) {
+  const socialMediaUrl = activity.socialMediaUrl;
+  const socialMedia = socialMediaUrl
+    ? getSocialMediaLinkDetails(socialMediaUrl)
+    : null;
+
   return (
     <Card className="h-full shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
       {activity.coverUrl ? (
@@ -78,6 +85,17 @@ export function ActivityCard({ activity }: { activity: ActivityCardData }) {
               <MapPin className="size-3.5" aria-hidden="true" />
               {activity.location}
             </p>
+          ) : null}
+          {socialMedia && socialMediaUrl ? (
+            <a
+              href={socialMediaUrl}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-brand-slate transition-colors hover:text-brand-copper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <ExternalLink className="size-4" aria-hidden="true" />
+              Lihat media di {socialMedia.platform}
+            </a>
           ) : null}
           {activity.programs.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">

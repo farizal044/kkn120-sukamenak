@@ -70,6 +70,7 @@ model Activity {
   location          String?
   coverUrl          String?
   coverCloudinaryId String?
+  socialMediaUrl    String?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 

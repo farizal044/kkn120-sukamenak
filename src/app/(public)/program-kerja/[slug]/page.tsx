@@ -208,6 +208,7 @@ export default async function ProgramDetailPage({
                       description: activity.description,
                       location: activity.location,
                       coverUrl: activity.coverUrl,
+                      socialMediaUrl: activity.socialMediaUrl,
                       programs: [],
                     }}
                   />

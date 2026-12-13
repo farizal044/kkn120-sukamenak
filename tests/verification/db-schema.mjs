@@ -19,6 +19,7 @@ const EXPECTED_COLUMNS = [
   ["Program", "coverCloudinaryId"],
   ["Activity", "coverUrl"],
   ["Activity", "coverCloudinaryId"],
+  ["Activity", "socialMediaUrl"],
 ];
 
 try {
@@ -71,7 +72,7 @@ try {
   const adminCount = await prisma.user.count({ where: { role: "SUPER_ADMIN" } });
   assert.ok(adminCount >= 1, "Seed SUPER_ADMIN belum dijalankan");
 
-  console.log("OK — 7 tabel, 4 enum, kolom cover, dan SUPER_ADMIN terverifikasi di Supabase.");
+  console.log("OK — 7 tabel, 4 enum, kolom konten, dan SUPER_ADMIN terverifikasi di Supabase.");
 } catch (error) {
   console.error("FAIL — verifikasi schema database:", error);
   process.exitCode = 1;
