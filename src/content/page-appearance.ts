@@ -12,8 +12,7 @@ export const PUBLIC_PAGE_APPEARANCES = {
     href: "/profil-kkn",
     eyebrow: "Profil",
     title: "Profil KKN Sukamenak 120",
-    subtitle:
-      "Informasi mengenai pelaksanaan KKN Sukamenak 120 Universitas Siliwangi.",
+    subtitle: "Coming soon",
   },
   "profil-desa": {
     label: "Profil Desa",
@@ -52,8 +51,7 @@ export const PUBLIC_PAGE_APPEARANCES = {
     href: "/hasil-dampak",
     eyebrow: "Hasil & Dampak",
     title: "Hasil yang Terverifikasi",
-    subtitle:
-      "Hanya hasil yang telah diverifikasi yang ditampilkan, lengkap dengan bukti pendukung.",
+    subtitle: "Coming soon",
   },
   dokumentasi: {
     label: "Dokumentasi",
@@ -76,8 +74,7 @@ export const PUBLIC_PAGE_APPEARANCES = {
     href: "/kontak",
     eyebrow: "Kontak",
     title: "Hubungi Kami",
-    subtitle:
-      "Kanal komunikasi resmi KKN Sukamenak 120 akan ditampilkan di halaman ini.",
+    subtitle: "Coming soon",
   },
 } as const;
 
