@@ -114,6 +114,7 @@ before(async () => {
 after(async () => {
   try {
     await prisma.mediaItem.deleteMany({ where: { title: { startsWith: PREFIX } } });
+    await prisma.outcome.deleteMany({ where: { title: { startsWith: PREFIX } } });
     await prisma.activity.deleteMany({ where: { title: { startsWith: PREFIX } } });
     await prisma.program.deleteMany({ where: { name: { startsWith: PREFIX } } });
     await prisma.member.deleteMany({
@@ -137,6 +138,8 @@ test("TC-P3-01 — Semua rute admin/CRUD mengalihkan pengunjung tanpa login", as
     "/admin/timeline/new",
     "/admin/activities",
     "/admin/activities/new",
+    "/admin/outcomes",
+    "/admin/outcomes/new",
     "/admin/media",
     "/admin/media/new",
     "/admin/members",
@@ -253,7 +256,7 @@ test("TC-P3-SEO-01 — Robots, sitemap, dan icon website tersedia", async () => 
   assert.match(home, /images\/logo-bulat\.png/);
 });
 
-test("TC-P3-03 — Lima halaman daftar admin tampil setelah login", async () => {
+test("TC-P3-03 — Halaman daftar admin tampil setelah login", async () => {
   await page.goto(`${baseUrl}/admin`);
   await page.getByRole("button", { name: "Keluar" }).waitFor();
 
@@ -261,6 +264,7 @@ test("TC-P3-03 — Lima halaman daftar admin tampil setelah login", async () => 
     ["/admin/programs", "Tambah Program"],
     ["/admin/timeline", "Tambah Program"],
     ["/admin/activities", "Tambah Kegiatan"],
+    ["/admin/outcomes", "Tambah Hasil"],
     ["/admin/media", "Tambah Media"],
     ["/admin/members", "Tambah Anggota"],
     ["/admin/users", "Tambah User"],
@@ -373,6 +377,59 @@ test("TC-P3-08 — Edit kegiatan memperbarui judul, kategori, dan lokasi", async
   assert.equal(await rowText(data.activityEdited), 1);
   await page.locator("table").getByText("Pendidikan").waitFor();
   await page.locator("table").getByText("Aula Desa Sukamenak").waitFor();
+});
+
+test("TC-P3-08A — CRUD hasil & dampak dan kaitkan ke program serta kegiatan", async () => {
+  const outcome = `${PREFIX} Hasil`;
+  const editedOutcome = `${PREFIX} Hasil Revisi`;
+
+  await page.goto(`${baseUrl}/admin/outcomes/new`);
+  await page.getByLabel("Judul Hasil & Dampak").fill(outcome);
+  await page
+    .getByLabel("Deskripsi Hasil")
+    .fill("Dampak kegiatan yang dicatat untuk uji CRUD hasil dan dampak.");
+  await page.getByRole("button", { name: data.programEdited }).click();
+  await page.getByRole("button", { name: new RegExp(data.activityEdited) }).click();
+  await page.getByRole("button", { name: "Tambah Bukti" }).click();
+  await page.getByLabel("Nama Bukti").fill("Bukti hasil pengujian");
+  await page
+    .getByLabel("URL Bukti")
+    .fill("https://example.com/bukti-hasil");
+  await page.getByRole("button", { name: "Simpan Hasil & Dampak" }).click();
+
+  await waitForToast("Hasil & dampak berhasil dibuat.");
+  await page.waitForURL("**/admin/outcomes");
+  await page.getByText(outcome, { exact: true }).waitFor();
+
+  await page.getByRole("link", { name: `Edit ${outcome}` }).click();
+  await page.getByLabel("Judul Hasil & Dampak").fill(editedOutcome);
+  await chooseOption("Status Verifikasi", "Terverifikasi");
+  await page.getByRole("button", { name: "Simpan Perubahan" }).click();
+
+  await waitForToast("Hasil & dampak berhasil diperbarui.");
+  await page.waitForURL("**/admin/outcomes");
+  await page.locator("table").getByText("Terverifikasi", { exact: true }).waitFor();
+
+  const publicResults = await (await request(baseUrl, "/hasil-dampak")).text();
+  assert.match(publicResults, new RegExp(editedOutcome));
+  assert.match(publicResults, new RegExp(data.programEdited));
+  assert.match(publicResults, new RegExp(data.activityEdited));
+  assert.match(publicResults, /Bukti hasil pengujian/);
+
+  const programPage = await (
+    await request(baseUrl, `/program-kerja/${data.programEdited.toLowerCase().replaceAll(" ", "-")}`)
+  ).text();
+  assert.match(programPage, new RegExp(editedOutcome));
+  assert.match(programPage, /Bukti hasil pengujian/);
+
+  const activityPage = await (
+    await request(baseUrl, `/kegiatan/${data.activityEdited.toLowerCase().replaceAll(" ", "-")}`)
+  ).text();
+  assert.match(activityPage, new RegExp(editedOutcome));
+
+  await page.goto(`${baseUrl}/admin/outcomes`);
+  await deleteRow(editedOutcome, "Hasil & dampak berhasil dihapus.");
+  assert.equal(await rowText(editedOutcome), 0);
 });
 
 test("TC-P3-09 — CRUD nama admin-only, foto, dan peran anggota tim", async () => {

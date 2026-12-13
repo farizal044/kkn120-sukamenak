@@ -158,6 +158,54 @@ export default async function ActivityDetailPage({
           </Reveal>
         </div>
 
+        {activity.outcomes.length > 0 ? (
+          <section className="space-y-6">
+            <Reveal>
+              <div className="space-y-1">
+                <p className="text-xs font-medium uppercase tracking-[0.24em] text-brand-copper">
+                  Hasil & Dampak
+                </p>
+                <h2 className="font-heading text-2xl text-text-main">
+                  Dampak Kegiatan
+                </h2>
+              </div>
+            </Reveal>
+            <div className="grid gap-4 md:grid-cols-2">
+              {activity.outcomes.map((outcome) => (
+                <Reveal key={outcome.id}>
+                  <article className="h-full space-y-3 rounded-xl border bg-card p-5 shadow-sm">
+                    <h3 className="font-heading text-lg text-text-main">
+                      {outcome.title}
+                    </h3>
+                    <p className="whitespace-pre-line text-sm leading-relaxed text-text-muted">
+                      {outcome.description}
+                    </p>
+                    {outcome.evidence.length > 0 ? (
+                      <ul className="space-y-2 border-t pt-3">
+                        {outcome.evidence.map((evidence) => (
+                          <li key={evidence.id}>
+                            <a
+                              href={evidence.url}
+                              target="_blank"
+                              rel="noreferrer noopener"
+                              className="block rounded-lg border bg-bg-secondary px-3 py-2 text-sm text-text-main transition-colors hover:border-brand-copper"
+                            >
+                              <span className="font-medium">{evidence.label}</span>
+                              <span className="ml-2 text-xs capitalize text-text-muted">
+                                {evidence.type}
+                              </span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                  </article>
+                </Reveal>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
         {activity.media.length > 0 ? (
           <section className="space-y-6">
             <Reveal>

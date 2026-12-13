@@ -154,6 +154,18 @@ export const getActivityBySlug = cache((slug: string) => {
       programs: {
         select: { id: true, name: true, slug: true, sector: true },
       },
+      outcomes: {
+        where: { verified: true },
+        orderBy: { createdAt: "desc" },
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          evidence: {
+            select: { id: true, label: true, type: true, url: true },
+          },
+        },
+      },
       media: {
         where: { permissionStatus: "APPROVED" },
         orderBy: { createdAt: "desc" },
@@ -172,6 +184,7 @@ export function getVerifiedOutcomes() {
       title: true,
       description: true,
       programs: { select: { name: true, slug: true } },
+      activities: { select: { title: true, slug: true } },
       evidence: {
         select: { id: true, label: true, type: true, url: true },
       },

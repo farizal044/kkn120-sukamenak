@@ -74,6 +74,7 @@ model Activity {
   updatedAt         DateTime @updatedAt
 
   programs Program[]
+  outcomes Outcome[]
   media    MediaItem[]
 }
 
@@ -85,8 +86,9 @@ model Outcome {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  programs Program[]
-  evidence Evidence[]
+  programs   Program[]
+  activities Activity[]
+  evidence   Evidence[]
 }
 
 model Evidence {

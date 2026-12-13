@@ -1,6 +1,7 @@
 import {
   CalendarRange,
   CalendarDays,
+  FileCheck2,
   FolderKanban,
   Images,
   LayoutDashboard,
@@ -22,6 +23,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { title: "Program Kerja", href: "/admin/programs", icon: FolderKanban },
   { title: "Timeline", href: "/admin/timeline", icon: CalendarRange },
   { title: "Kegiatan", href: "/admin/activities", icon: CalendarDays },
+  { title: "Hasil & Dampak", href: "/admin/outcomes", icon: FileCheck2 },
   { title: "Media", href: "/admin/media", icon: Images },
   { title: "Tim", href: "/admin/members", icon: UserRound },
   { title: "Users", href: "/admin/users", icon: Users, superAdminOnly: true },

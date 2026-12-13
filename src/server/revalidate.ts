@@ -1,11 +1,18 @@
 import { revalidatePath } from "next/cache";
 
-type ContentEntity = "program" | "activity" | "media" | "member" | "user";
+type ContentEntity =
+  | "program"
+  | "activity"
+  | "outcome"
+  | "media"
+  | "member"
+  | "user";
 
 type RevalidateOptions = {
   slug?: string;
   previousSlug?: string;
   programSlugs?: string[];
+  activitySlugs?: string[];
 };
 
 /**
@@ -22,6 +29,7 @@ export function revalidateContent(
     case "program":
       revalidatePath("/program-kerja");
       revalidatePath("/timeline");
+      revalidatePath("/hasil-dampak");
       if (options.slug) revalidatePath(`/program-kerja/${options.slug}`);
       if (options.previousSlug) {
         revalidatePath(`/program-kerja/${options.previousSlug}`);
@@ -31,6 +39,7 @@ export function revalidateContent(
       break;
     case "activity":
       revalidatePath("/kegiatan");
+      revalidatePath("/hasil-dampak");
       if (options.slug) revalidatePath(`/kegiatan/${options.slug}`);
       if (options.previousSlug) {
         revalidatePath(`/kegiatan/${options.previousSlug}`);
@@ -39,6 +48,16 @@ export function revalidateContent(
         revalidatePath(`/program-kerja/${slug}`);
       }
       revalidatePath("/admin/activities");
+      break;
+    case "outcome":
+      revalidatePath("/hasil-dampak");
+      for (const slug of options.programSlugs ?? []) {
+        revalidatePath(`/program-kerja/${slug}`);
+      }
+      for (const slug of options.activitySlugs ?? []) {
+        revalidatePath(`/kegiatan/${slug}`);
+      }
+      revalidatePath("/admin/outcomes");
       break;
     case "media":
       revalidatePath("/dokumentasi");

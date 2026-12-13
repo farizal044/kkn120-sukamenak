@@ -138,6 +138,7 @@ model Activity {
   updatedAt   DateTime @updatedAt
   
   programs    Program[]
+  outcomes    Outcome[]
   media       MediaItem[]
 }
 
@@ -150,6 +151,7 @@ model Outcome {
   updatedAt   DateTime @updatedAt
   
   programs    Program[]
+  activities  Activity[]
   evidence    Evidence[]
 }
 
@@ -213,6 +215,7 @@ src/app/
 │   │   ├── programs/         # CRUD Program
 │   │   ├── timeline/         # Pengelolaan Timeline dari data Program
 │   │   ├── activities/       # CRUD Kegiatan
+│   │   ├── outcomes/         # CRUD Hasil & Dampak
 │   │   ├── media/            # CRUD Galeri
 │   │   └── users/            # CRUD Admin (Super Admin only)
 ├── login/page.tsx            # Halaman Login Admin
@@ -242,7 +245,7 @@ FR-16 (Autentikasi): Halaman /login dengan form email & password. Menggunakan Ne
 
 FR-17 (Layout Admin): Menggunakan sidebar shadcn/ui. Ada indikator halaman aktif.
 
-FR-18 (Data Table Admin): Setiap halaman CRUD (Program, Timeline, Kegiatan, Media, Tim) wajib menggunakan shadcn/ui Data Table (dengan fitur search dan pagination). Timeline mengelola data Program yang sama, bukan menyimpan tanggal dan status terpisah.
+FR-18 (Data Table Admin): Setiap halaman CRUD (Program, Timeline, Kegiatan, Hasil & Dampak, Media, Tim) wajib menggunakan shadcn/ui Data Table (dengan fitur search dan pagination). Timeline mengelola data Program yang sama, bukan menyimpan tanggal dan status terpisah.
 
 FR-19 (Form CRUD):
 
@@ -255,6 +258,8 @@ Tampilkan Toast Notification (sukses/gagal) menggunakan shadcn/ui Sonner.
 FR-20 (Upload Media): Form input file. Saat file dipilih, panggil API /api/upload untuk mendapatkan signature Cloudinary, lalu upload langsung dari browser ke Cloudinary. Simpan URL ke database.
 
 FR-21 (Invalidasi Cache): Setelah Server Action berhasil (Create/Update/Delete), WAJIB memanggil revalidatePath() untuk halaman publik terkait. Perubahan Program juga menginvalidasi halaman Timeline.
+
+FR-22 (Hasil & Dampak): Admin dapat melakukan CRUD hasil, status verifikasi, dan bukti pendukung. Setiap hasil harus dikaitkan dengan minimal satu Program Kerja dan/atau Kegiatan; hasil terverifikasi tampil pada halaman Hasil & Dampak serta halaman publik terkait.
 
 7. Keamanan & Aturan Bisnis
 Proteksi Route: File middleware.ts wajib memproteksi semua rute /admin/* dan /api/* (kecuali /api/auth).

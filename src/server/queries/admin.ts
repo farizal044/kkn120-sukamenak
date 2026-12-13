@@ -71,6 +71,31 @@ export function getActivityOptions() {
   });
 }
 
+export function getAdminOutcomes() {
+  return prisma.outcome.findMany({
+    orderBy: { updatedAt: "desc" },
+    select: {
+      id: true,
+      title: true,
+      verified: true,
+      updatedAt: true,
+      programs: { select: { name: true } },
+      activities: { select: { title: true } },
+    },
+  });
+}
+
+export function getOutcomeById(id: string) {
+  return prisma.outcome.findUnique({
+    where: { id },
+    include: {
+      programs: { select: { id: true } },
+      activities: { select: { id: true } },
+      evidence: { select: { label: true, type: true, url: true } },
+    },
+  });
+}
+
 export function getAdminMedia() {
   return prisma.mediaItem.findMany({
     orderBy: { createdAt: "desc" },

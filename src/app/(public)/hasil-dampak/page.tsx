@@ -56,16 +56,36 @@ export default async function HasilDampakPage() {
                     </p>
                   </div>
 
-                  {outcome.programs.length > 0 ? (
+                  {outcome.programs.length > 0 ||
+                  outcome.activities.length > 0 ? (
                     <div className="flex flex-wrap gap-1.5">
                       {outcome.programs.map((program) => (
-                        <Badge
-                          key={program.slug}
-                          variant="outline"
-                          className="border-brand-copper/30 bg-brand-copper/10 font-normal text-[#8a5f40]"
+                        <Link
+                          key={`program-${program.slug}`}
+                          href={`/program-kerja/${program.slug}`}
+                          className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                         >
-                          {program.name}
-                        </Badge>
+                          <Badge
+                            variant="outline"
+                            className="border-brand-copper/30 bg-brand-copper/10 font-normal text-[#8a5f40]"
+                          >
+                            Program: {program.name}
+                          </Badge>
+                        </Link>
+                      ))}
+                      {outcome.activities.map((activity) => (
+                        <Link
+                          key={`activity-${activity.slug}`}
+                          href={`/kegiatan/${activity.slug}`}
+                          className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                        >
+                          <Badge
+                            variant="outline"
+                            className="font-normal"
+                          >
+                            Kegiatan: {activity.title}
+                          </Badge>
+                        </Link>
                       ))}
                     </div>
                   ) : null}
