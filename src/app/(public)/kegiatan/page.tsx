@@ -23,11 +23,7 @@ export default async function KegiatanPage() {
 
   return (
     <>
-      <PageHero
-        eyebrow="Kegiatan"
-        title="Kegiatan KKN Sukamenak 120"
-        description="Catatan kegiatan yang dilaksanakan oleh tim, diurutkan dari yang terbaru."
-      />
+      <PageHero pageKey="kegiatan" />
 
       <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
         {activities.length === 0 ? (

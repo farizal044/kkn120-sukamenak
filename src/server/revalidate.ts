@@ -1,4 +1,5 @@
 import { revalidatePath } from "next/cache";
+import { PUBLIC_PAGE_APPEARANCES } from "@/content/page-appearance";
 
 type ContentEntity =
   | "program"
@@ -6,7 +7,8 @@ type ContentEntity =
   | "outcome"
   | "media"
   | "member"
-  | "user";
+  | "user"
+  | "page";
 
 type RevalidateOptions = {
   slug?: string;
@@ -72,6 +74,12 @@ export function revalidateContent(
       break;
     case "user":
       revalidatePath("/admin/users");
+      break;
+    case "page":
+      for (const page of Object.values(PUBLIC_PAGE_APPEARANCES)) {
+        revalidatePath(page.href);
+      }
+      revalidatePath("/admin/pages");
       break;
   }
 }

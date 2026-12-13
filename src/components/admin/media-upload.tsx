@@ -27,6 +27,7 @@ type MediaUploadProps = {
   uploadEndpoint?:
     | "/api/upload"
     | "/api/upload/member-photo"
+    | "/api/upload/page-background"
     | "/api/upload/content-cover?type=program"
     | "/api/upload/content-cover?type=activity";
   imageOnly?: boolean;

@@ -12,15 +12,12 @@ export const metadata: Metadata = {
   description:
     "Informasi kontak resmi KKN Sukamenak 120 Universitas Siliwangi.",
 };
+export const dynamic = "force-dynamic";
 
 export default function KontakPage() {
   return (
     <>
-      <PageHero
-        eyebrow="Kontak"
-        title="Hubungi Kami"
-        description="Kanal komunikasi resmi KKN Sukamenak 120 akan ditampilkan di halaman ini."
-      />
+      <PageHero pageKey="kontak" />
 
       <div className="mx-auto w-full max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
         {contactChannels.length === 0 ? (

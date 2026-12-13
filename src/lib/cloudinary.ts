@@ -7,12 +7,15 @@ import {
   CONTENT_COVER_PUBLIC_ID_PREFIX,
   isContentCoverCloudinaryId,
   isMemberPhotoCloudinaryId,
+  PAGE_BACKGROUND_PUBLIC_ID_PREFIX,
+  isPageBackgroundCloudinaryId,
   MEMBER_PHOTO_PUBLIC_ID_PREFIX,
 } from "@/lib/media";
 
 const UPLOAD_FOLDER = "kkn-sukamenak-120";
 const MEMBER_PHOTO_FOLDER = `${UPLOAD_FOLDER}/team`;
 const CONTENT_COVER_FOLDER = `${UPLOAD_FOLDER}/covers`;
+const PAGE_BACKGROUND_FOLDER = `${UPLOAD_FOLDER}/page-backgrounds`;
 
 type CloudinaryConfig = {
   cloudName: string;
@@ -46,6 +49,11 @@ export type MemberPhotoUploadSignature = UploadSignature & {
 };
 
 export type ContentCoverUploadSignature = UploadSignature & {
+  publicId: string;
+  resourceType: "image";
+};
+
+export type PageBackgroundUploadSignature = UploadSignature & {
   publicId: string;
   resourceType: "image";
 };
@@ -122,12 +130,51 @@ export function createContentCoverUploadSignature(
   };
 }
 
+export function createPageBackgroundUploadSignature():
+  | PageBackgroundUploadSignature
+  | null {
+  const config = getCloudinaryConfig();
+  if (!config) return null;
+
+  const timestamp = Math.round(Date.now() / 1000);
+  const publicId = `${PAGE_BACKGROUND_PUBLIC_ID_PREFIX}${randomUUID()}`;
+  const signature = cloudinary.utils.api_sign_request(
+    {
+      timestamp,
+      folder: PAGE_BACKGROUND_FOLDER,
+      public_id: publicId,
+    },
+    config.apiSecret,
+  );
+
+  return {
+    signature,
+    timestamp,
+    apiKey: config.apiKey,
+    cloudName: config.cloudName,
+    folder: PAGE_BACKGROUND_FOLDER,
+    publicId,
+    resourceType: "image",
+  };
+}
+
 export async function deleteMemberPhotoAsset(publicId: string): Promise<void> {
   if (!isMemberPhotoCloudinaryId(publicId)) {
     throw new Error("ID foto anggota tidak valid.");
   }
 
   await deleteCloudinaryImage(publicId, "Cloudinary gagal menghapus foto anggota.");
+}
+
+export async function deletePageBackgroundAsset(publicId: string): Promise<void> {
+  if (!isPageBackgroundCloudinaryId(publicId)) {
+    throw new Error("ID gambar latar halaman tidak valid.");
+  }
+
+  await deleteCloudinaryImage(
+    publicId,
+    "Cloudinary gagal menghapus gambar latar halaman.",
+  );
 }
 
 export async function deleteContentCoverAsset(publicId: string): Promise<void> {

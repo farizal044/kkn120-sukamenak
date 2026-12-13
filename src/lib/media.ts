@@ -27,3 +27,12 @@ const CONTENT_COVER_PUBLIC_ID_PATTERN =
 export function isContentCoverCloudinaryId(value: string): boolean {
   return CONTENT_COVER_PUBLIC_ID_PATTERN.test(value);
 }
+
+export const PAGE_BACKGROUND_PUBLIC_ID_PREFIX = "kkn120-page-background-";
+
+const PAGE_BACKGROUND_PUBLIC_ID_PATTERN =
+  /^(?:kkn-sukamenak-120\/page-backgrounds\/)?kkn120-page-background-[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i;
+
+export function isPageBackgroundCloudinaryId(value: string): boolean {
+  return PAGE_BACKGROUND_PUBLIC_ID_PATTERN.test(value);
+}

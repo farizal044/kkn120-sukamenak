@@ -20,11 +20,13 @@ import { SectionHeading } from "@/components/shared/section-heading";
 import { Button } from "@/components/ui/button";
 import { villageProfile } from "@/content/profile";
 import { siteConfig } from "@/content/site";
+import { PUBLIC_PAGE_APPEARANCES } from "@/content/page-appearance";
 import { SECTOR_LABELS } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
 import {
   getLatestApprovedMedia,
   getLatestPrograms,
+  getPublicPageAppearance,
   getProgramSectorCounts,
 } from "@/server/queries/public";
 
@@ -46,22 +48,26 @@ const SECTOR_CARDS = [
 ];
 
 export default async function HomePage() {
-  const [programs, sectorGroups, media] = await Promise.all([
+  const [programs, sectorGroups, media, pageAppearance] = await Promise.all([
     getLatestPrograms(3),
     getProgramSectorCounts(),
     getLatestApprovedMedia(6),
+    getPublicPageAppearance("home"),
   ]);
 
   const counts = new Map(
     sectorGroups.map((group) => [group.sector, group._count._all]),
   );
+  const heroTitle = pageAppearance?.title ?? PUBLIC_PAGE_APPEARANCES.home.title;
+  const heroSubtitle =
+    pageAppearance?.subtitle ?? PUBLIC_PAGE_APPEARANCES.home.subtitle;
 
   return (
     <>
       <section className="relative -mt-20 flex min-h-svh w-full items-center overflow-hidden sm:-mt-24">
         <Image
-          src="/images/bg-desa.png"
-          alt="Kantor Desa Sukamenak dengan latar langit cerah"
+          src={pageAppearance?.backgroundUrl ?? "/images/bg-desa.png"}
+          alt=""
           fill
           priority
           sizes="100vw"
@@ -102,10 +108,10 @@ export default async function HomePage() {
 
         <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center px-4 pb-20 pt-24 text-center sm:px-6 sm:pb-32 sm:pt-20">
           <h1 className="font-heading text-[2.5rem] font-semibold leading-[1.1] text-[#1c353d] sm:text-6xl lg:text-7xl">
-            {siteConfig.name}
+            {heroTitle}
           </h1>
           <p className="mt-5 max-w-[45rem] text-sm leading-relaxed text-[#1c353d]/80 sm:mt-4 sm:text-lg lg:text-xl">
-            {siteConfig.description}
+            {heroSubtitle}
           </p>
           <div className="mt-8 flex w-full flex-col items-center justify-center gap-3 sm:mt-7 sm:w-auto sm:flex-row sm:gap-4">
             <Link

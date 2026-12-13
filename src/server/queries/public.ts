@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 
+import type { PublicPageKey } from "@/content/page-appearance";
 import { prisma } from "@/lib/prisma";
 
 /**
@@ -209,6 +210,17 @@ export function getLatestApprovedMedia(limit = 6) {
     take: limit,
     orderBy: { createdAt: "desc" },
     select: mediaSelect,
+  });
+}
+
+export function getPublicPageAppearance(pageKey: PublicPageKey) {
+  return prisma.pageAppearance.findUnique({
+    where: { pageKey },
+    select: {
+      title: true,
+      subtitle: true,
+      backgroundUrl: true,
+    },
   });
 }
 

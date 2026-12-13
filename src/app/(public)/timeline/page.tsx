@@ -51,11 +51,7 @@ export default async function TimelinePage() {
 
   return (
     <>
-      <PageHero
-        eyebrow="Timeline"
-        title="Linimasa Program Kerja"
-        description="Jadwal program kerja KKN Sukamenak 120, diurutkan berdasarkan tanggal rencana dan status pelaksanaannya."
-      />
+      <PageHero pageKey="timeline" />
 
       <div className="mx-auto w-full max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
         {groups.length === 0 ? (

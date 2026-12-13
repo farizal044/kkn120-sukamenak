@@ -11,15 +11,12 @@ export const metadata: Metadata = {
   description:
     "Profil Kuliah Kerja Nyata (KKN) Sukamenak 120, Universitas Siliwangi.",
 };
+export const dynamic = "force-dynamic";
 
 export default function ProfilKknPage() {
   return (
     <>
-      <PageHero
-        eyebrow="Profil"
-        title="Profil KKN Sukamenak 120"
-        description="Informasi mengenai pelaksanaan KKN Sukamenak 120 Universitas Siliwangi."
-      />
+      <PageHero pageKey="profil-kkn" />
 
       <div className="mx-auto w-full max-w-6xl space-y-12 px-4 py-14 sm:px-6 lg:px-8">
         {hasProfileContent(kknProfile) ? (

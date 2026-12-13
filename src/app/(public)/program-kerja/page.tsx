@@ -47,11 +47,7 @@ export default async function ProgramKerjaPage({
 
   return (
     <>
-      <PageHero
-        eyebrow="Program Kerja"
-        title="Program Kerja KKN Sukamenak 120"
-        description="Telusuri program berdasarkan kategori. Setiap program memuat tujuan, sasaran, kegiatan, dan dokumentasi terkait."
-      />
+      <PageHero pageKey="program-kerja" />
 
       <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
         {programs.length === 0 ? (

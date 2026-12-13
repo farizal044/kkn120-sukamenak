@@ -5,22 +5,18 @@ import { PageHero } from "@/components/public/page-hero";
 import { Reveal } from "@/components/motion/reveal";
 import { EmptyState } from "@/components/shared/empty-state";
 import { villageProfile, hasProfileContent } from "@/content/profile";
-import { siteConfig } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "Profil Desa",
   description:
     "Profil Desa Sukamenak sebagai lokasi pelaksanaan KKN Sukamenak 120.",
 };
+export const dynamic = "force-dynamic";
 
 export default function ProfilDesaPage() {
   return (
     <>
-      <PageHero
-        eyebrow="Profil"
-        title={`Profil ${siteConfig.village}`}
-        description="Gambaran umum desa yang menjadi lokasi pelaksanaan KKN Sukamenak 120."
-      />
+      <PageHero pageKey="profil-desa" />
 
       <div className="mx-auto w-full max-w-6xl space-y-10 px-4 py-14 sm:px-6 lg:px-8">
         {villageProfile.facts.length > 0 ? (

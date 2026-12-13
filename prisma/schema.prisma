@@ -130,3 +130,13 @@ model Member {
   published         Boolean  @default(false)
   createdAt         DateTime @default(now())
 }
+
+model PageAppearance {
+  pageKey                String   @id
+  title                  String
+  subtitle               String   @db.Text
+  backgroundUrl          String?
+  backgroundCloudinaryId String?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+}

@@ -71,7 +71,9 @@ Google decides when and whether pages are indexed; publishing a sitemap cannot
 guarantee search placement.
 
 The admin uploads team photos and Program Kerja/Kegiatan cover images directly
-to Cloudinary with short-lived signed uploads. Managed Cloudinary asset IDs are
-saved with their records, and replacing or deleting a photo also cleans up the
-managed asset when Cloudinary is available. Apply pending database migrations
-before deploying schema changes.
+to Cloudinary with short-lived signed uploads. The admin can also manage
+background images, titles, and subtitles for the home page and each public
+menu from **Tampilan Halaman**. Managed Cloudinary asset IDs are saved with
+their records, and replacing or deleting a managed image cleans up the old
+asset when Cloudinary is available. Apply pending database migrations before
+deploying schema changes.

@@ -21,11 +21,7 @@ export default async function HasilDampakPage() {
 
   return (
     <>
-      <PageHero
-        eyebrow="Hasil & Dampak"
-        title="Hasil yang Terverifikasi"
-        description="Hanya hasil yang telah diverifikasi yang ditampilkan, lengkap dengan bukti pendukung."
-      />
+      <PageHero pageKey="hasil-dampak" />
 
       <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="mb-8 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">

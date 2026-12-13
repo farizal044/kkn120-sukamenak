@@ -5,6 +5,7 @@ import {
   FolderKanban,
   Images,
   LayoutDashboard,
+  PanelsTopLeft,
   Users,
   UserRound,
   type LucideIcon,
@@ -25,6 +26,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { title: "Kegiatan", href: "/admin/activities", icon: CalendarDays },
   { title: "Hasil & Dampak", href: "/admin/outcomes", icon: FileCheck2 },
   { title: "Media", href: "/admin/media", icon: Images },
+  { title: "Tampilan Halaman", href: "/admin/pages", icon: PanelsTopLeft },
   { title: "Tim", href: "/admin/members", icon: UserRound },
   { title: "Users", href: "/admin/users", icon: Users, superAdminOnly: true },
 ];

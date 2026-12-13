@@ -20,11 +20,7 @@ export default async function DokumentasiPage() {
 
   return (
     <>
-      <PageHero
-        eyebrow="Dokumentasi"
-        title="Galeri Dokumentasi"
-        description="Hanya media berstatus disetujui yang ditampilkan. Klik media untuk membuka tampilan penuh."
-      />
+      <PageHero pageKey="dokumentasi" />
 
       <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
         {media.length === 0 ? (

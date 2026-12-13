@@ -17,11 +17,7 @@ export default async function TimPage() {
 
   return (
     <>
-      <PageHero
-        eyebrow="Tim"
-        title="Tim KKN Sukamenak 120"
-        description="Anggota kelompok yang terlibat dalam pelaksanaan program KKN."
-      />
+      <PageHero pageKey="tim" />
 
       <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
         <MemberDirectory members={members} />

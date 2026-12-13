@@ -151,6 +151,16 @@ export function getAdminUsers() {
   });
 }
 
+export function getAdminPageAppearances() {
+  return prisma.pageAppearance.findMany({
+    orderBy: { pageKey: "asc" },
+  });
+}
+
+export function getAdminPageAppearance(pageKey: string) {
+  return prisma.pageAppearance.findUnique({ where: { pageKey } });
+}
+
 export function getUserById(id: string) {
   return prisma.user.findUnique({
     where: { id },
